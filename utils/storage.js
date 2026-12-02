@@ -1,4 +1,7 @@
 import { supabase } from './supabaseClient';
+import * as Crypto from 'expo-crypto';
+
+let recoveryModeHint = 'password';
 
 // ============================================================
 // HELPER UMUM: konversi nama field camelCase (JS) <-> snake_case (kolom Postgres)
@@ -64,8 +67,28 @@ export async function getSession() {
 }
 
 export async function resetPasswordForEmail(email) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  recoveryModeHint = 'password';
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: getRecoveryRedirect('password'),
+  });
   if (error) throw error;
+}
+
+export async function updatePassword(password) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
+export function getRecoveryMode() {
+  if (typeof window === 'undefined') return recoveryModeHint;
+  return new URLSearchParams(window.location.search).get('recovery') === 'pin' ? 'pin' : 'password';
+}
+
+function getRecoveryRedirect(mode) {
+  if (typeof window === 'undefined') return undefined;
+  const url = new URL(window.location.origin);
+  url.searchParams.set('recovery', mode);
+  return url.toString();
 }
 
 // Ganti email akun - Supabase akan kirim link konfirmasi ke email BARU (dan biasanya juga
@@ -87,7 +110,10 @@ export function subscribeAuthChanges(callback) {
 // begitu link diklik, sesi baru akan aktif dengan event PASSWORD_RECOVERY, lalu App.js akan
 // otomatis menampilkan layar "Buat PIN baru").
 export async function requestPinResetEmail(email) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  recoveryModeHint = 'pin';
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: getRecoveryRedirect('pin'),
+  });
   if (error) throw error;
 }
 
@@ -130,7 +156,11 @@ export function isValidDateString(dateString) {
   if (!dateString || typeof dateString !== 'string') return false;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return false;
   const d = new Date(dateString);
-  return !isNaN(d.getTime());
+  return !isNaN(d.getTime()) && toDateString(d) === dateString;
+}
+
+export function isValidTimeString(timeString) {
+  return typeof timeString === 'string' && /^([01]\d|2[0-3]):([0-5]\d)$/.test(timeString);
 }
 
 // ============================================================
@@ -196,20 +226,36 @@ export async function deleteEmergencyContact(contactId) {
 // ============================================================
 export async function isPinEnabled() {
   const profile = await getProfile();
-  return !!profile?.pinEnabled && !!profile?.pinCode;
+  return !!profile?.pinEnabled && !!(profile?.pinHash || profile?.pinCode);
 }
 
 export async function setPinCode(pinCode) {
-  return await saveProfile({ pinEnabled: true, pinCode });
+  const pinSalt = Crypto.randomUUID();
+  const pinHash = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    `${pinSalt}:${pinCode}`
+  );
+  return await saveProfile({ pinEnabled: true, pinCode: null, pinHash, pinSalt });
 }
 
 export async function disablePin() {
-  return await saveProfile({ pinEnabled: false, pinCode: null });
+  return await saveProfile({ pinEnabled: false, pinCode: null, pinHash: null, pinSalt: null });
 }
 
 export async function verifyPinCode(inputPin) {
   const profile = await getProfile();
-  return profile?.pinCode === inputPin;
+  if (profile?.pinHash && profile?.pinSalt) {
+    const inputHash = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      `${profile.pinSalt}:${inputPin}`
+    );
+    return inputHash === profile.pinHash;
+  }
+  if (profile?.pinCode === inputPin) {
+    await setPinCode(inputPin);
+    return true;
+  }
+  return false;
 }
 
 // ============================================================
@@ -274,31 +320,35 @@ export async function exportAllDataAsCsv() {
   const sections = [];
 
   sections.push('===SECTION:profile===');
-  sections.push(arrayToCsv([profile || {}], [
-    'nickname', 'diagnosisDate', 'cd4AtDiagnosis', 'faskes', 'emergencyContact',
-    'onboardingCompleted', 'pinEnabled', 'pinCode',
+  sections.push(arrayToCsv([{
+    ...(profile || {}),
+    emergencyContacts: JSON.stringify(profile?.emergencyContacts || []),
+  }], [
+    'nickname', 'diagnosisDate', 'cd4AtDiagnosis', 'faskes', 'faskesMapsUrl',
+    'emergencyContact', 'emergencyContacts', 'onboardingCompleted',
+    'pinEnabled', 'notificationsEnabled',
   ]));
 
   sections.push('===SECTION:medicines===');
   sections.push(arrayToCsv(medicines, [
     'id', 'name', 'category', 'scheduleTime', 'mealRule', 'doseAmount', 'frequencyUnit',
-    'stockRemaining', 'stockTotal', 'isActive', 'notes', 'endDate', 'createdAt',
+    'stockRemaining', 'stockTotal', 'isActive', 'notes', 'lowStockThreshold', 'endDate', 'createdAt',
   ]));
 
   sections.push('===SECTION:medicine_logs===');
   sections.push(arrayToCsv(logs, [
-    'id', 'medicineId', 'date', 'scheduledTime', 'takenAtTime', 'status', 'bottleNumber',
+    'id', 'medicineId', 'date', 'scheduledTime', 'takenAtTime', 'status', 'note', 'bottleNumber',
   ]));
 
   sections.push('===SECTION:stock_history===');
   sections.push(arrayToCsv(stockHistory, [
-    'id', 'medicineId', 'amount', 'startDate', 'endDateCalculated',
+    'id', 'medicineId', 'amount', 'startDate', 'endDateCalculated', 'controlVisitId',
   ]));
 
   sections.push('===SECTION:control_visits===');
   sections.push(arrayToCsv(visits, [
     'id', 'visitDate', 'faskes', 'doctor', 'notes', 'isCompleted',
-    'cd4', 'viralLoad', 'bloodPressureSys', 'bloodPressureDia', 'weight',
+    'cd4', 'viralLoad', 'bloodPressureSys', 'bloodPressureDia', 'weight', 'attachments',
   ]));
 
   sections.push('===SECTION:timeline===');
@@ -328,6 +378,8 @@ export async function importAllDataFromCsv(csvText) {
   if (delMedError) throw delMedError;
   const { error: delVisitError } = await supabase.from('control_visits').delete().eq('user_id', userId);
   if (delVisitError) throw delVisitError;
+  const { error: delTimelineError } = await supabase.from('timeline_entries').delete().eq('user_id', userId);
+  if (delTimelineError) throw delTimelineError;
 
   if (sectionsData.profile && sectionsData.profile[0]) {
     const p = sectionsData.profile[0];
@@ -336,10 +388,14 @@ export async function importAllDataFromCsv(csvText) {
       diagnosisDate: p.diagnosisDate || null,
       cd4AtDiagnosis: p.cd4AtDiagnosis ? Number(p.cd4AtDiagnosis) : null,
       faskes: p.faskes || '',
+      faskesMapsUrl: p.faskesMapsUrl || '',
       emergencyContact: p.emergencyContact || '',
+      emergencyContacts: (() => {
+        try { return p.emergencyContacts ? JSON.parse(p.emergencyContacts) : []; } catch { return []; }
+      })(),
       onboardingCompleted: true,
-      pinEnabled: p.pinEnabled === 'true' || p.pinEnabled === true,
-      pinCode: p.pinCode || null,
+      pinEnabled: false,
+      notificationsEnabled: p.notificationsEnabled === 'true' || p.notificationsEnabled === true,
     });
   }
 
@@ -358,6 +414,7 @@ export async function importAllDataFromCsv(csvText) {
         stock_total: Number(m.stockTotal) || 0,
         is_active: m.isActive === 'true' || m.isActive === true,
         notes: m.notes || '',
+        low_stock_threshold: m.lowStockThreshold ? Number(m.lowStockThreshold) : null,
         end_date: m.endDate || null,
       }).select().single();
       if (!error && data) medicineIdMap[m.id] = data.id;
@@ -365,6 +422,7 @@ export async function importAllDataFromCsv(csvText) {
   }
 
   const stockHistoryIdMap = {};
+  const pendingStockVisitLinks = [];
   if (sectionsData.stock_history) {
     for (const h of sectionsData.stock_history) {
       const newMedId = medicineIdMap[h.medicineId];
@@ -376,7 +434,12 @@ export async function importAllDataFromCsv(csvText) {
         start_date: h.startDate,
         end_date_calculated: h.endDateCalculated,
       }).select().single();
-      if (!error && data) stockHistoryIdMap[h.id] = data.id;
+      if (!error && data) {
+        stockHistoryIdMap[h.id] = data.id;
+        if (h.controlVisitId) pendingStockVisitLinks.push({ id: data.id, visitId: h.controlVisitId });
+      } else if (error) {
+        throw error;
+      }
     }
   }
 
@@ -384,15 +447,17 @@ export async function importAllDataFromCsv(csvText) {
     for (const l of sectionsData.medicine_logs) {
       const newMedId = medicineIdMap[l.medicineId];
       if (!newMedId) continue;
-      await supabase.from('medicine_logs').insert({
+      const { error } = await supabase.from('medicine_logs').upsert({
         user_id: userId,
         medicine_id: newMedId,
         date: l.date,
         scheduled_time: l.scheduledTime || null,
         taken_at_time: l.takenAtTime,
         status: l.status || 'tepat',
+        note: l.note || null,
         bottle_number: l.bottleNumber ? Number(l.bottleNumber) : null,
-      });
+      }, { onConflict: 'medicine_id,date' });
+      if (error) throw error;
     }
   }
 
@@ -411,10 +476,23 @@ export async function importAllDataFromCsv(csvText) {
         blood_pressure_sys: v.bloodPressureSys ? Number(v.bloodPressureSys) : null,
         blood_pressure_dia: v.bloodPressureDia ? Number(v.bloodPressureDia) : null,
         weight: v.weight ? Number(v.weight) : null,
-        attachments: [],
+        attachments: (() => {
+          try { return v.attachments ? JSON.parse(v.attachments) : []; } catch { return []; }
+        })(),
       }).select().single();
       if (!error && data) visitIdMap[v.id] = data.id;
+      else if (error) throw error;
     }
+  }
+
+  for (const link of pendingStockVisitLinks) {
+    const mappedVisitId = visitIdMap[link.visitId];
+    if (!mappedVisitId) continue;
+    const { error } = await supabase
+      .from('stock_history')
+      .update({ control_visit_id: mappedVisitId })
+      .eq('id', link.id);
+    if (error) throw error;
   }
 
   if (sectionsData.timeline) {
@@ -432,6 +510,10 @@ export async function importAllDataFromCsv(csvText) {
         ref_stock_history_id: t.refStockHistoryId ? (stockHistoryIdMap[t.refStockHistoryId] || null) : null,
       });
     }
+  }
+
+  for (const medicineId of Object.values(medicineIdMap)) {
+    await recalculateStockRemaining(medicineId);
   }
 
   return true;
@@ -457,9 +539,13 @@ export async function clearAllData() {
     cd4_at_diagnosis: null,
     faskes: null,
     emergency_contact: null,
+    emergency_contacts: [],
+    faskes_maps_url: null,
     onboarding_completed: false,
     pin_enabled: false,
     pin_code: null,
+    pin_hash: null,
+    pin_salt: null,
     notifications_enabled: false,
   }).eq('id', userId);
   if (profileError) throw profileError;
@@ -514,6 +600,9 @@ export function formatDoseText(doseAmount, frequencyUnit) {
 }
 
 export async function saveMedicine(medicine) {
+  if (medicine.stockStartDate && !isValidDateString(medicine.stockStartDate)) {
+    throw new Error('Tanggal mulai stok tidak valid.');
+  }
   const userId = await getUserId();
   const payload = objToSnake(medicine);
   delete payload.bottle_number;
@@ -638,6 +727,9 @@ export async function markMedicineTaken(medicineId, scheduledTime, options = {})
   const dateString = options.dateString || getTodayDateString();
   const takenAtTime = options.takenAtTime ||
     `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  if (!isValidDateString(dateString) || !isValidTimeString(takenAtTime)) {
+    throw new Error('Tanggal atau jam tidak valid.');
+  }
   const status = calculateLogStatus(scheduledTime, takenAtTime);
   const isToday = dateString === getTodayDateString();
 
@@ -759,10 +851,14 @@ export async function addMedicineReductionNote(medicineId, dateString, note) {
 // beberapa batch besar - jauh lebih cepat dibanding memanggil berkali-kali satu per satu.
 export async function addManualMedicineLogsBulk(medicineId, scheduledTime, entries) {
   if (!entries || entries.length === 0) return 0;
+  if (entries.some((entry) => !isValidDateString(entry.date) || !isValidTimeString(entry.time))) {
+    throw new Error('Ada tanggal atau jam log yang tidak valid.');
+  }
   const userId = await getUserId();
   const bottles = await getStockHistoryForMedicine(medicineId);
 
-  const rows = entries.map((entry) => {
+  const uniqueEntries = Array.from(new Map(entries.map((entry) => [entry.date, entry])).values());
+  const rows = uniqueEntries.map((entry) => {
     const status = calculateLogStatus(scheduledTime, entry.time);
     const matchedBottle = bottles.find((b) => entry.date >= b.startDate && entry.date <= b.endDateCalculated) || null;
     return {
@@ -779,7 +875,9 @@ export async function addManualMedicineLogsBulk(medicineId, scheduledTime, entri
   const CHUNK_SIZE = 200;
   for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
     const chunk = rows.slice(i, i + CHUNK_SIZE);
-    const { error } = await supabase.from('medicine_logs').insert(chunk);
+    const { error } = await supabase
+      .from('medicine_logs')
+      .upsert(chunk, { onConflict: 'medicine_id,date' });
     if (error) throw error;
   }
 
@@ -898,6 +996,7 @@ export async function addNewStock(medicineId, amount, customStartDate, controlVi
 
   const numericAmount = Number(amount) || 0;
   const startDate = customStartDate || getTodayDateString();
+  if (!isValidDateString(startDate)) throw new Error('Tanggal mulai stok tidak valid.');
   const daysSupply = calculateDaysSupply(numericAmount, medicine.doseAmount, medicine.frequencyUnit);
   const endDateCalculated = calculateBottleEndDate(startDate, daysSupply);
 
@@ -929,6 +1028,9 @@ export async function addNewStock(medicineId, amount, customStartDate, controlVi
 }
 
 export async function updateStockHistoryEntry(historyId, updates) {
+  if (updates.startDate !== undefined && !isValidDateString(updates.startDate)) {
+    throw new Error('Tanggal mulai stok tidak valid.');
+  }
   const { data: existingRow, error: gErr } = await supabase.from('stock_history').select('*').eq('id', historyId).single();
   if (gErr) throw gErr;
   const existing = objToCamel(existingRow);
@@ -1084,6 +1186,7 @@ export async function unmarkControlVisitCompleted(visitId) {
 }
 
 export async function saveControlVisit(visit) {
+  if (!isValidDateString(visit.visitDate)) throw new Error('Tanggal kontrol tidak valid.');
   const userId = await getUserId();
   const payload = objToSnake(visit);
   const { data, error } = await supabase.from('control_visits').insert({
@@ -1107,6 +1210,9 @@ export async function saveControlVisit(visit) {
 }
 
 export async function updateControlVisit(id, updates) {
+  if (updates.visitDate !== undefined && !isValidDateString(updates.visitDate)) {
+    throw new Error('Tanggal kontrol tidak valid.');
+  }
   const payload = objToSnake(updates);
   const { data, error } = await supabase.from('control_visits').update(payload).eq('id', id).select().single();
   if (error) throw error;
@@ -1166,6 +1272,7 @@ export async function getTimelineEntriesByType(entryType) {
 }
 
 export async function saveTimelineEntry(entry) {
+  if (!isValidDateString(entry.entryDate)) throw new Error('Tanggal catatan tidak valid.');
   const userId = await getUserId();
   const payload = objToSnake(entry);
   const { data, error } = await supabase.from('timeline_entries').insert({
@@ -1178,6 +1285,9 @@ export async function saveTimelineEntry(entry) {
 }
 
 export async function updateTimelineEntry(id, updates) {
+  if (updates.entryDate !== undefined && !isValidDateString(updates.entryDate)) {
+    throw new Error('Tanggal catatan tidak valid.');
+  }
   const payload = objToSnake(updates);
   const { data, error } = await supabase.from('timeline_entries').update(payload).eq('id', id).select().single();
   if (error) throw error;

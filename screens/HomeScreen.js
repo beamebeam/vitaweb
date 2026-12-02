@@ -189,7 +189,12 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.dateText}>{formatDateIndo(todayString)}</Text>
             <Text style={styles.greetingText}>{getSapaan(profile?.nickname)}</Text>
           </View>
-          <TouchableOpacity style={styles.bellButton}>
+          <TouchableOpacity
+            style={styles.bellButton}
+            onPress={() => navigation.navigate('Pengaturan')}
+            accessibilityRole="button"
+            accessibilityLabel="Buka pengaturan notifikasi"
+          >
             <Ionicons name="notifications-outline" size={18} color={colors.green} />
           </TouchableOpacity>
         </View>

@@ -43,7 +43,12 @@ export default function MedicineListScreen({ navigation }) {
           // Safety clamp: cegah data lama yang korup menampilkan sisa > total
           const stockRemainingClamped = Math.min(med.stockRemaining ?? 0, med.stockTotal ?? 0);
           const percent = med.stockTotal > 0 ? (stockRemainingClamped / med.stockTotal) * 100 : 0;
-          const isLow = stockRemainingClamped <= 7;
+          const threshold = med.lowStockThreshold != null
+            ? med.lowStockThreshold
+            : med.category === 'ARV'
+            ? 5
+            : null;
+          const isLow = threshold != null && stockRemainingClamped <= threshold;
           return (
             <TouchableOpacity
               key={med.id}

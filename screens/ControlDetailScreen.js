@@ -328,7 +328,7 @@ export default function ControlDetailScreen({ route, navigation }) {
 
         <Card style={{ marginBottom: spacing.sm }}>
           <View style={styles.attachmentHeader}>
-            <Text style={styles.cardLabel}>Dokumen & foto</Text>
+          <Text style={styles.cardLabel}>Dokumen & link</Text>
           </View>
           {(!visit.attachments || visit.attachments.length === 0) && (
             <Text style={styles.emptyText}>Belum ada dokumen.</Text>

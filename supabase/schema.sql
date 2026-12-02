@@ -15,10 +15,14 @@ create table if not exists profiles (
   diagnosis_date date,
   cd4_at_diagnosis numeric,
   faskes text,
+  faskes_maps_url text,
   emergency_contact text,
+  emergency_contacts jsonb default '[]'::jsonb,
   onboarding_completed boolean default false,
   pin_enabled boolean default false,
   pin_code text,
+  pin_hash text,
+  pin_salt text,
   notifications_enabled boolean default false,
   created_at timestamptz default now()
 );
@@ -39,6 +43,7 @@ create table if not exists medicines (
   stock_total numeric default 0,
   is_active boolean default true,
   notes text,
+  low_stock_threshold numeric,
   end_date date,
   created_at timestamptz default now()
 );
@@ -54,8 +59,10 @@ create table if not exists medicine_logs (
   scheduled_time text,
   taken_at_time text not null,
   status text not null,
+  note text,
   bottle_number int,
-  created_at timestamptz default now()
+  created_at timestamptz default now(),
+  unique (medicine_id, date)
 );
 
 -- ============================================================
@@ -90,6 +97,9 @@ create table if not exists control_visits (
   attachments jsonb default '[]'::jsonb,
   created_at timestamptz default now()
 );
+
+alter table stock_history
+  add column if not exists control_visit_id uuid references control_visits(id) on delete set null;
 
 -- ============================================================
 -- TIMELINE ENTRIES (jurnal, gejala, obat, milestone, kontrol)

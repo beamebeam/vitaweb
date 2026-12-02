@@ -4,18 +4,41 @@ import Alert from '../utils/alert';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper, PrimaryButton } from '../components/Common';
 import { colors, spacing, fontSize, radius } from '../utils/theme';
-import { signInWithEmail, signUpWithEmail, resetPasswordForEmail } from '../utils/storage';
+import { signInWithEmail, signUpWithEmail, resetPasswordForEmail, updatePassword } from '../utils/storage';
 import { isSupabaseConfigured } from '../utils/supabaseClient';
 
-export default function AuthScreen() {
+export default function AuthScreen({ recoveryMode = false, onPasswordReset }) {
   const [mode, setMode] = useState('signin'); // 'signin' | 'signup'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [loading, setLoading] = useState(false);
 
   const configured = isSupabaseConfigured();
 
   const handleSubmit = async () => {
+    if (recoveryMode) {
+      if (password.length < 6) {
+        Alert.alert('Password terlalu pendek', 'Password minimal 6 karakter.');
+        return;
+      }
+      if (password !== passwordConfirmation) {
+        Alert.alert('Password tidak cocok', 'Ulangi password baru dengan benar.');
+        return;
+      }
+      setLoading(true);
+      try {
+        await updatePassword(password);
+        Alert.alert('Password diperbarui', 'Password baru sudah tersimpan.');
+        onPasswordReset?.();
+      } catch (e) {
+        Alert.alert('Gagal', e.message || 'Terjadi kesalahan, coba lagi.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     if (!email.trim() || !password) {
       Alert.alert('Lengkapi data', 'Isi email dan password terlebih dahulu.');
       return;
@@ -67,7 +90,7 @@ export default function AuthScreen() {
           </View>
           <Text style={styles.title}>Vita</Text>
           <Text style={styles.subtitle}>
-            {mode === 'signin' ? 'Masuk ke akunmu' : 'Buat akun baru'}
+            {recoveryMode ? 'Buat password baru' : mode === 'signin' ? 'Masuk ke akunmu' : 'Buat akun baru'}
           </Text>
 
           {!configured && (
@@ -80,7 +103,7 @@ export default function AuthScreen() {
             </View>
           )}
 
-          <View style={styles.field}>
+          {!recoveryMode && <View style={styles.field}>
             <Text style={styles.label}>Email</Text>
             <TextInput
               style={styles.input}
@@ -92,7 +115,7 @@ export default function AuthScreen() {
               keyboardType="email-address"
               autoComplete="email"
             />
-          </View>
+          </View>}
 
           <View style={styles.field}>
             <Text style={styles.label}>Password</Text>
@@ -103,11 +126,26 @@ export default function AuthScreen() {
               placeholder="Minimal 6 karakter"
               placeholderTextColor={colors.textTertiary}
               secureTextEntry
-              autoComplete="password"
+              autoComplete={recoveryMode ? 'new-password' : 'password'}
             />
           </View>
 
-          {mode === 'signin' && (
+          {recoveryMode && (
+            <View style={styles.field}>
+              <Text style={styles.label}>Ulangi password baru</Text>
+              <TextInput
+                style={styles.input}
+                value={passwordConfirmation}
+                onChangeText={setPasswordConfirmation}
+                placeholder="Ulangi password baru"
+                placeholderTextColor={colors.textTertiary}
+                secureTextEntry
+                autoComplete="new-password"
+              />
+            </View>
+          )}
+
+          {!recoveryMode && mode === 'signin' && (
             <TouchableOpacity onPress={handleForgotPassword} style={{ marginBottom: spacing.lg }}>
               <Text style={styles.linkText}>Lupa password?</Text>
             </TouchableOpacity>
@@ -117,12 +155,12 @@ export default function AuthScreen() {
             <ActivityIndicator size="small" color={colors.green} style={{ marginVertical: spacing.md }} />
           ) : (
             <PrimaryButton
-              title={mode === 'signin' ? 'Masuk' : 'Daftar'}
+              title={recoveryMode ? 'Simpan password baru' : mode === 'signin' ? 'Masuk' : 'Daftar'}
               onPress={handleSubmit}
             />
           )}
 
-          <TouchableOpacity
+          {!recoveryMode && <TouchableOpacity
             style={styles.switchModeRow}
             onPress={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
           >
@@ -132,11 +170,11 @@ export default function AuthScreen() {
                 {mode === 'signin' ? 'Daftar di sini' : 'Masuk di sini'}
               </Text>
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity>}
 
-          <Text style={styles.footerNote}>
+          {!recoveryMode && <Text style={styles.footerNote}>
             Data kesehatanmu tersimpan aman di akunmu sendiri dan tidak bisa dilihat pengguna lain.
-          </Text>
+          </Text>}
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenWrapper>

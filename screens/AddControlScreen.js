@@ -167,7 +167,7 @@ export default function AddControlScreen({ navigation, route }) {
         </View>
 
         <Text style={styles.attachmentNote}>
-          Hasil pemeriksaan (CD4, viral load, tensi, berat badan) serta dokumen & foto bisa ditambahkan {isEditMode ? '' : 'setelah kunjungan ini disimpan, '}dari halaman detail kontrol.
+          Hasil pemeriksaan (CD4, viral load, tensi, berat badan) serta link dokumen bisa ditambahkan {isEditMode ? '' : 'setelah kunjungan ini disimpan, '}dari halaman detail kontrol.
         </Text>
 
         <PrimaryButton title={isEditMode ? 'Simpan perubahan' : 'Simpan kontrol'} onPress={handleSave} disabled={saving} />

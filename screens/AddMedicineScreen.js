@@ -45,7 +45,7 @@ export default function AddMedicineScreen({ navigation, route }) {
       if (med) {
         setName(med.name || '');
         setCategory(med.category || 'ARV');
-        setScheduleTime(med.scheduleTime || '21:00');
+        setScheduleTime(med.scheduleTime || (med.category === 'ARV' ? '21:00' : ''));
         const isPreset = ATURAN_MAKAN_OPTIONS.slice(0, 2).includes(med.mealRule);
         setMealRule(isPreset ? med.mealRule : 'Lainnya');
         setMealRuleCustom(isPreset ? '' : (med.mealRule || ''));

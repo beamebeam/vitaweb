@@ -91,7 +91,7 @@ export default function OnboardingScreen({ onFinish }) {
             <View style={{ width: '100%', marginTop: spacing.xl }}>
               <PrimaryButton title="Mulai sekarang" onPress={goNext} />
               <Text style={styles.note}>
-                Data tersimpan hanya di perangkat ini.{'\n'}Tidak ada server, tidak ada cloud.
+                Data tersimpan di akunmu dan dilindungi oleh akses akun.
               </Text>
             </View>
           </View>
@@ -146,7 +146,7 @@ export default function OnboardingScreen({ onFinish }) {
 
             <View style={styles.lockNote}>
               <Ionicons name="lock-closed-outline" size={13} color={colors.textTertiary} />
-              <Text style={styles.lockNoteText}>Data ini tersimpan lokal dan tidak pernah dikirim ke mana pun.</Text>
+              <Text style={styles.lockNoteText}>Data kesehatanmu tersimpan di akunmu dan hanya dapat diakses setelah login.</Text>
             </View>
           </View>
         )}

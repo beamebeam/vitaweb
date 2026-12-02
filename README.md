@@ -14,10 +14,14 @@ diakses dari perangkat mana saja.
    ini, copy-paste seluruh isinya ke SQL Editor, lalu klik **Run**.
    Ini akan membuat semua tabel, aturan keamanan (Row Level Security), dan trigger yang
    dibutuhkan aplikasi.
-4. Buka menu **Settings → API**. Catat dua nilai ini:
+4. Jalankan migration di folder `supabase/` secara berurutan, mulai dari
+   `migration_002_faskes_maps_url.sql` sampai `migration_008_pin_hash.sql`.
+   Migration tersebut aman dijalankan ulang dan diperlukan untuk database yang sudah dibuat
+   sebelum fitur-fitur terbaru ditambahkan.
+5. Buka menu **Settings → API**. Catat dua nilai ini:
    - **Project URL**
    - **anon public** key (bagian "Project API keys")
-5. (Opsional tapi disarankan) Di **Authentication → Providers → Email**, kamu bisa matikan
+6. (Opsional tapi disarankan) Di **Authentication → Providers → Email**, kamu bisa matikan
    "Confirm email" kalau tidak mau pengguna wajib klik link verifikasi email dulu sebelum
    bisa login pertama kali.
 

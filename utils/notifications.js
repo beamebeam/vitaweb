@@ -43,6 +43,7 @@ export async function requestNotificationPermission() {
 }
 
 export async function getNotificationPermissionStatus() {
+  if (isWeb) return 'denied';
   const { status } = await Notifications.getPermissionsAsync();
   return status;
 }
