@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, ScrollView, TextInput, TouchableOpacity, Modal } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, TextInput, TouchableOpacity, Modal, KeyboardAvoidingView, Platform } from 'react-native';
 import Alert from '../utils/alert';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper, PrimaryButton } from '../components/Common';
@@ -151,7 +151,7 @@ export default function AddMedicineScreen({ navigation, route }) {
   return (
     <ScreenWrapper>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Tutup" style={styles.headerIconButton}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{isEditMode ? 'Edit obat' : 'Tambah obat'}</Text>
@@ -160,7 +160,12 @@ export default function AddMedicineScreen({ navigation, route }) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
+      >
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.field}>
           <FieldLabel required>Nama obat</FieldLabel>
           <TextInput
@@ -290,7 +295,7 @@ export default function AddMedicineScreen({ navigation, route }) {
         )}
         {!isEditMode && (
           <Text style={styles.fieldHintBelow}>
-            Kalau kamu sudah minum obat ini sejak lama, pilih tanggal sebenarnya kapan mulai botol pertama — bukan harus hari ini. Kamu bisa catat log minum yang sudah lewat lewat menu "Catat manual" di halaman detail obat setelah ini disimpan.
+            Kalau kamu sudah minum obat ini sejak lama, pilih tanggal sebenarnya kapan mulai botol pertama, bukan harus hari ini. Kamu bisa catat log minum yang sudah lewat lewat menu "Catat manual" di halaman detail obat setelah ini disimpan.
           </Text>
         )}
 
@@ -335,6 +340,7 @@ export default function AddMedicineScreen({ navigation, route }) {
 
         <PrimaryButton title={isEditMode ? 'Simpan perubahan' : 'Simpan obat'} onPress={handleSave} disabled={saving} />
       </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 }
@@ -353,6 +359,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.h2 - 2,
     fontWeight: '500',
     color: colors.textPrimary,
+  },
+  headerIconButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   saveText: {
     fontSize: fontSize.body,

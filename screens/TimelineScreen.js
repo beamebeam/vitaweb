@@ -2,7 +2,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { ScreenWrapper } from '../components/Common';
+import { ScreenWrapper, ErrorState } from '../components/Common';
 import { colors, spacing, fontSize, radius } from '../utils/theme';
 import { getTimelineEntries, getControlVisitById, formatDateIndo, getTodayDateString } from '../utils/storage';
 
@@ -40,8 +40,11 @@ export default function TimelineScreen({ navigation }) {
   const [selectedDate, setSelectedDate] = useState(null);
 
   const [visitResultsCache, setVisitResultsCache] = useState({}); // { refVisitId: visit }
+  const [error, setError] = useState(null);
 
   const loadData = useCallback(async () => {
+    setError(null);
+    try {
     const data = await getTimelineEntries();
     setEntries(data);
 
@@ -55,6 +58,9 @@ export default function TimelineScreen({ navigation }) {
       }
     }
     setVisitResultsCache(cache);
+    } catch (e) {
+      setError(e);
+    }
   }, []);
 
   useFocusEffect(
@@ -172,6 +178,8 @@ export default function TimelineScreen({ navigation }) {
           <TouchableOpacity
             style={styles.viewToggleBtn}
             onPress={() => setViewMode(viewMode === 'list' ? 'calendar' : 'list')}
+            accessibilityRole="button"
+            accessibilityLabel={viewMode === 'list' ? 'Tampilkan kalender' : 'Tampilkan daftar'}
           >
             <Ionicons
               name={viewMode === 'list' ? 'calendar-outline' : 'list-outline'}
@@ -179,7 +187,12 @@ export default function TimelineScreen({ navigation }) {
               color={colors.textSecondary}
             />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate('TambahTimeline')}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('TambahTimeline')}
+            accessibilityRole="button"
+            accessibilityLabel="Tambah catatan"
+            style={styles.headerIconButton}
+          >
             <Ionicons name="add" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
@@ -195,7 +208,12 @@ export default function TimelineScreen({ navigation }) {
           placeholderTextColor={colors.textTertiary}
         />
         {searchKeyword.length > 0 && (
-          <TouchableOpacity onPress={() => setSearchKeyword('')}>
+          <TouchableOpacity
+            onPress={() => setSearchKeyword('')}
+            accessibilityRole="button"
+            accessibilityLabel="Hapus pencarian"
+            style={styles.headerIconButton}
+          >
             <Ionicons name="close-circle" size={16} color={colors.textTertiary} />
           </TouchableOpacity>
         )}
@@ -223,6 +241,8 @@ export default function TimelineScreen({ navigation }) {
 
       {viewMode === 'list' ? (
         <ScrollView contentContainerStyle={styles.scrollContent}>
+          {error && <ErrorState onRetry={loadData} />}
+          {!error && <>
           {filteredEntries.length === 0 && (
             <Text style={styles.emptyText}>Belum ada catatan untuk kategori ini.</Text>
           )}
@@ -297,9 +317,12 @@ export default function TimelineScreen({ navigation }) {
               })}
             </View>
           ))}
+          </>}
         </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent}>
+          {error && <ErrorState onRetry={loadData} />}
+          {!error && <>
           <View style={styles.monthNav}>
             <TouchableOpacity onPress={() => changeMonth(-1)}>
               <Ionicons name="chevron-back" size={18} color={colors.textSecondary} />
@@ -378,6 +401,7 @@ export default function TimelineScreen({ navigation }) {
               </TouchableOpacity>
             );
           })}
+          </>}
         </ScrollView>
       )}
     </ScreenWrapper>
@@ -403,7 +427,16 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   viewToggleBtn: {
-    padding: 2,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerIconButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchBar: {
     flexDirection: 'row',

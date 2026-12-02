@@ -60,7 +60,8 @@ const webInputStyle = {
   width: '100%',
   boxSizing: 'border-box',
   fontFamily: 'inherit',
-  outline: 'none',
+  outline: `2px solid ${colors.green}`,
+  outlineOffset: 1,
 };
 
 // ===== DatePickerField =====

@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { ScreenWrapper, Badge } from '../components/Common';
+import { ScreenWrapper, Badge, ErrorState } from '../components/Common';
 import { colors, spacing, fontSize, radius } from '../utils/theme';
 import {
   getControlVisits,
@@ -15,12 +15,18 @@ import {
 export default function ControlListScreen({ navigation }) {
   const [visits, setVisits] = useState([]);
   const [upcoming, setUpcoming] = useState(null);
+  const [error, setError] = useState(null);
 
   const loadData = useCallback(async () => {
-    const data = await getControlVisits();
-    setVisits(data);
-    const up = await getUpcomingControlVisit();
-    setUpcoming(up);
+    setError(null);
+    try {
+      const data = await getControlVisits();
+      setVisits(data);
+      const up = await getUpcomingControlVisit();
+      setUpcoming(up);
+    } catch (e) {
+      setError(e);
+    }
   }, []);
 
   useFocusEffect(
@@ -37,12 +43,19 @@ export default function ControlListScreen({ navigation }) {
     <ScreenWrapper>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Kontrol</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('TambahKontrol')}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('TambahKontrol')}
+          accessibilityRole="button"
+          accessibilityLabel="Tambah kontrol"
+          style={styles.headerIconButton}
+        >
           <Ionicons name="add" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        {error && <ErrorState onRetry={loadData} />}
+        {!error && <>
         {/* ===== Card jadwal mendatang - dibuat menarik dan ter-highlight ===== */}
         <Text style={styles.sectionHeading}>Jadwal mendatang</Text>
         {!upcoming && (
@@ -94,7 +107,7 @@ export default function ControlListScreen({ navigation }) {
               </Text>
               {isTerlambat && (
                 <Text style={styles.upcomingOverdueText}>
-                  Terlambat {Math.abs(daysBetween(upcoming.date, todayString))} hari — segera jadwalkan ulang
+                  Terlambat {Math.abs(daysBetween(upcoming.date, todayString))} hari, segera jadwalkan ulang
                 </Text>
               )}
             </View>
@@ -142,6 +155,7 @@ export default function ControlListScreen({ navigation }) {
             )}
           </TouchableOpacity>
         ))}
+        </>}
       </ScrollView>
     </ScreenWrapper>
   );
@@ -168,6 +182,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.h1 - 4,
     fontWeight: '500',
     color: colors.textPrimary,
+  },
+  headerIconButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,

@@ -2,16 +2,22 @@ import React, { useState, useCallback } from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { ScreenWrapper, Badge } from '../components/Common';
+import { ScreenWrapper, Badge, ErrorState } from '../components/Common';
 import { colors, spacing, fontSize, radius } from '../utils/theme';
 import { getMedicines } from '../utils/storage';
 
 export default function MedicineListScreen({ navigation }) {
   const [medicines, setMedicines] = useState([]);
+  const [error, setError] = useState(null);
 
   const loadData = useCallback(async () => {
-    const meds = await getMedicines();
-    setMedicines(meds);
+    setError(null);
+    try {
+      const meds = await getMedicines();
+      setMedicines(meds);
+    } catch (e) {
+      setError(e);
+    }
   }, []);
 
   useFocusEffect(
@@ -27,12 +33,19 @@ export default function MedicineListScreen({ navigation }) {
     <ScreenWrapper>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Obat saya</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('TambahObat')}>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('TambahObat')}
+          accessibilityRole="button"
+          accessibilityLabel="Tambah obat"
+          style={styles.headerIconButton}
+        >
           <Ionicons name="add" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        {error && <ErrorState onRetry={loadData} />}
+        {!error && <>
         <Text style={styles.sectionHeading}>Stok & konsumsi</Text>
 
         {activeMeds.length === 0 && (
@@ -104,6 +117,7 @@ export default function MedicineListScreen({ navigation }) {
             ))}
           </>
         )}
+        </>}
       </ScrollView>
     </ScreenWrapper>
   );
@@ -121,6 +135,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.h1 - 4,
     fontWeight: '500',
     color: colors.textPrimary,
+  },
+  headerIconButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,

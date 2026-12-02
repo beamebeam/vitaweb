@@ -229,7 +229,7 @@ export default function ControlDetailScreen({ route, navigation }) {
     return (
       <ScreenWrapper>
         <View style={styles.headerCustom}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Kembali" style={styles.headerIconButton}>
             <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
           </TouchableOpacity>
           <Text style={styles.headerTitleCustom}>Memuat...</Text>
@@ -242,7 +242,7 @@ export default function ControlDetailScreen({ route, navigation }) {
   return (
     <ScreenWrapper>
       <View style={styles.headerCustom}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Kembali" style={styles.headerIconButton}>
           <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
         </TouchableOpacity>
         <Text style={styles.headerTitleCustom}>Detail kontrol</Text>
@@ -547,6 +547,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.h2,
     fontWeight: '500',
     color: colors.textPrimary,
+  },
+  headerIconButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerActions: {
     flexDirection: 'row',

@@ -1,10 +1,10 @@
 import React, { useState, useCallback } from 'react';
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity, TextInput, Modal, Platform } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity, TextInput, Modal, Platform, KeyboardAvoidingView } from 'react-native';
 import Alert from '../utils/alert';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
-import { ScreenWrapper } from '../components/Common';
+import { ScreenWrapper, ErrorState } from '../components/Common';
 import { colors, spacing, fontSize, radius } from '../utils/theme';
 import {
   getProfile,
@@ -63,15 +63,21 @@ export default function SettingsScreen({ navigation }) {
   const [showExportResult, setShowExportResult] = useState(false);
   const [exportedText, setExportedText] = useState('');
   const [copiedFeedback, setCopiedFeedback] = useState(false);
+  const [error, setError] = useState(null);
 
   const [showImportInput, setShowImportInput] = useState(false);
   const [importText, setImportText] = useState('');
 
   const loadData = useCallback(async () => {
-    const p = await getProfile();
-    setProfile(p);
-    const session = await getSession();
-    setUserEmail(session?.user?.email || '');
+    setError(null);
+    try {
+      const p = await getProfile();
+      setProfile(p);
+      const session = await getSession();
+      setUserEmail(session?.user?.email || '');
+    } catch (e) {
+      setError(e);
+    }
   }, []);
 
   useFocusEffect(
@@ -387,7 +393,14 @@ export default function SettingsScreen({ navigation }) {
         <Text style={styles.headerTitle}>Pengaturan</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
+      >
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        {error && <ErrorState onRetry={loadData} />}
+        {!error && <>
 
         <Text style={styles.sectionHeading}>Akun</Text>
         <View style={styles.sectionCard}>
@@ -604,7 +617,9 @@ export default function SettingsScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
+        </>}
       </ScrollView>
+      </KeyboardAvoidingView>
 
       <Modal visible={showChangeEmail} transparent animationType="fade">
         <View style={styles.modalOverlay}>

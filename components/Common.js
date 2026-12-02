@@ -30,23 +30,26 @@ export function ScreenHeader({ title, onBack, rightIcon, onRightPress }) {
     <View style={styles.header}>
       <View style={styles.headerLeft}>
         {onBack && (
-          <Ionicons
-            name="arrow-back"
-            size={20}
-            color={colors.textSecondary}
+          <TouchableOpacity
             onPress={onBack}
-            style={{ marginRight: spacing.sm }}
-          />
+            accessibilityRole="button"
+            accessibilityLabel="Kembali"
+            style={styles.headerIconButton}
+          >
+            <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
+          </TouchableOpacity>
         )}
         <Text style={styles.headerTitle}>{title}</Text>
       </View>
       {rightIcon && (
-        <Ionicons
-          name={rightIcon}
-          size={20}
-          color={colors.textSecondary}
+        <TouchableOpacity
           onPress={onRightPress}
-        />
+          accessibilityRole="button"
+          accessibilityLabel="Aksi tambahan"
+          style={styles.headerIconButton}
+        >
+          <Ionicons name={rightIcon} size={20} color={colors.textSecondary} />
+        </TouchableOpacity>
       )}
     </View>
   );
@@ -71,6 +74,9 @@ export function BottomNav({ activeTab, onTabPress }) {
             key={item.key}
             style={styles.navItem}
             onPress={() => onTabPress(item.key)}
+            accessibilityRole="tab"
+            accessibilityLabel={item.label}
+            accessibilityState={{ selected: isActive }}
           >
             <Ionicons
               name={isActive ? item.icon.replace('-outline', '') : item.icon}
@@ -111,6 +117,25 @@ export function Badge({ text, variant = 'gray' }) {
 // ===== Card =====
 export function Card({ children, style }) {
   return <View style={[styles.card, style]}>{children}</View>;
+}
+
+export function ErrorState({ message = 'Terjadi kesalahan saat memuat data.', onRetry }) {
+  return (
+    <View style={styles.errorState}>
+      <Ionicons name="alert-circle-outline" size={20} color={colors.red} />
+      <Text style={styles.errorStateText}>{message}</Text>
+      {onRetry && (
+        <TouchableOpacity
+          onPress={onRetry}
+          style={styles.errorRetry}
+          accessibilityRole="button"
+          accessibilityLabel="Coba lagi"
+        >
+          <Text style={styles.errorRetryText}>Coba lagi</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
 }
 
 // ===== PrimaryButton =====
@@ -158,6 +183,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: colors.textPrimary,
   },
+  headerIconButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: -6,
+  },
   navbar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -201,6 +233,27 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: fontSize.bodyLg,
+    fontWeight: '500',
+  },
+  errorState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xl,
+    gap: spacing.sm,
+  },
+  errorStateText: {
+    color: colors.textSecondary,
+    fontSize: fontSize.small,
+    textAlign: 'center',
+  },
+  errorRetry: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  errorRetryText: {
+    color: colors.green,
+    fontSize: fontSize.small,
     fontWeight: '500',
   },
 });

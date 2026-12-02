@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, ScrollView, TouchableOpacity, ActivityIndicator
 import Alert from '../utils/alert';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { ScreenWrapper, Badge } from '../components/Common';
+import { ScreenWrapper, Badge, ErrorState } from '../components/Common';
 import { TimePickerField } from '../components/DateTimeFields';
 import { colors, spacing, fontSize, radius } from '../utils/theme';
 import {
@@ -47,27 +47,34 @@ export default function HomeScreen({ navigation }) {
   const [profile, setProfile] = useState(null);
   const [confirmModal, setConfirmModal] = useState(null); // { medicine, jamInput }
   const [showContactPicker, setShowContactPicker] = useState(false);
+  const [error, setError] = useState(null);
 
   const todayString = getTodayDateString();
 
   const loadData = useCallback(async () => {
-    const meds = await getActiveMedicines();
-    setMedicines(meds);
+    setError(null);
+    try {
+      const meds = await getActiveMedicines();
+      setMedicines(meds);
 
-    const logsMap = {};
-    for (const med of meds) {
-      const log = await getLogForToday(med.id, todayString);
-      if (log) logsMap[med.id] = log;
+      const logsMap = {};
+      for (const med of meds) {
+        const log = await getLogForToday(med.id, todayString);
+        if (log) logsMap[med.id] = log;
+      }
+      setTodayLogs(logsMap);
+
+      const upcoming = await getUpcomingControlVisit();
+      setUpcomingVisit(upcoming);
+
+      const p = await getProfile();
+      setProfile(p);
+
+      setLoading(false);
+    } catch (e) {
+      setLoading(false);
+      setError(e);
     }
-    setTodayLogs(logsMap);
-
-    const upcoming = await getUpcomingControlVisit();
-    setUpcomingVisit(upcoming);
-
-    const p = await getProfile();
-    setProfile(p);
-
-    setLoading(false);
   }, [todayString]);
 
   useFocusEffect(
@@ -158,6 +165,14 @@ export default function HomeScreen({ navigation }) {
       onPress: () => Linking.openURL(profile.faskesMapsUrl).catch(() => {}),
     });
   }
+
+  if (error) {
+    return (
+      <ScreenWrapper style={styles.centerContent}>
+        <ErrorState onRetry={loadData} />
+      </ScreenWrapper>
+    );
+  }
   if (emergencyContacts.length > 0) {
     menuItems.push({
       key: 'emergency',
@@ -209,7 +224,7 @@ export default function HomeScreen({ navigation }) {
               </Text>
               <Text style={styles.warningSub}>
                 {arvStokMenipisList.map((m) => `${m.name} (${m.stockRemaining} tablet)`).join(', ')}
-                {' '}— segera ambil obat baru
+                {' '}segera ambil obat baru
               </Text>
             </View>
           </View>
@@ -286,6 +301,8 @@ export default function HomeScreen({ navigation }) {
               <TouchableOpacity
                 style={[styles.medCheck, { backgroundColor: sudahDiminum ? colors.greenBg : colors.cardBg }]}
                 onPress={() => handleToggleTaken(obat)}
+                accessibilityRole="button"
+                accessibilityLabel={`${sudahDiminum ? 'Batalkan' : 'Tandai'} obat ${obat.name} sebagai diminum`}
               >
                 <Ionicons name="checkmark" size={14} color={sudahDiminum ? colors.green : '#D1D5DB'} />
               </TouchableOpacity>
@@ -651,8 +668,8 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   medCheck: {
-    width: 28,
-    height: 28,
+    width: 44,
+    height: 44,
     borderRadius: radius.sm + 1,
     alignItems: 'center',
     justifyContent: 'center',

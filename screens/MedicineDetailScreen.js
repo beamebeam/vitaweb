@@ -1234,7 +1234,10 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   logIconBtn: {
-    padding: 4,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   historyRow: {
     flexDirection: 'row',

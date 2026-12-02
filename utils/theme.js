@@ -21,7 +21,7 @@ export const colors = {
 
   textPrimary: '#1C1A16',
   textSecondary: '#6B7280',
-  textTertiary: '#9CA3AF',
+  textTertiary: '#687076',
 
   border: 'rgba(0,0,0,0.06)',
   borderStrong: 'rgba(0,0,0,0.1)',

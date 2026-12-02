@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, ScrollView, TextInput, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import Alert from '../utils/alert';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper, PrimaryButton } from '../components/Common';
@@ -107,7 +107,7 @@ export default function AddControlScreen({ navigation, route }) {
   return (
     <ScreenWrapper>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Tutup" style={styles.headerIconButton}>
           <Ionicons name="close" size={22} color={colors.textSecondary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{isEditMode ? 'Edit kontrol' : 'Tambah kontrol'}</Text>
@@ -116,7 +116,12 @@ export default function AddControlScreen({ navigation, route }) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
+      >
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         {isEditMode && (
           <TouchableOpacity
             style={[styles.completedToggle, isCompleted ? styles.completedToggleDone : styles.completedTogglePrimary]}
@@ -172,6 +177,7 @@ export default function AddControlScreen({ navigation, route }) {
 
         <PrimaryButton title={isEditMode ? 'Simpan perubahan' : 'Simpan kontrol'} onPress={handleSave} disabled={saving} />
       </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 }
@@ -206,6 +212,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.h2 - 2,
     fontWeight: '500',
     color: colors.textPrimary,
+  },
+  headerIconButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   saveText: {
     fontSize: fontSize.body,
