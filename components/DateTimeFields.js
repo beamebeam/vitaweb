@@ -48,20 +48,18 @@ export function FieldLabel({ children, required }) {
 
 // ===== Style input HTML native untuk web (dipakai hanya saat Platform.OS === 'web') =====
 const webInputStyle = {
-  backgroundColor: colors.screenBg,
+  backgroundColor: colors.cardBg,
   border: `1px solid ${colors.border}`,
   borderRadius: radius.md,
   paddingLeft: spacing.md,
   paddingRight: spacing.md,
-  paddingTop: 10,
-  paddingBottom: 10,
+  paddingTop: 12,
+  paddingBottom: 12,
   fontSize: fontSize.body,
   color: colors.textPrimary,
   width: '100%',
   boxSizing: 'border-box',
   fontFamily: 'inherit',
-  outline: `2px solid ${colors.textPrimary}`,
-  outlineOffset: 1,
 };
 
 // ===== DatePickerField =====
@@ -231,7 +229,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   fieldLabel: {
-    fontSize: fontSize.small,
+    fontSize: fontSize.caption,
+    fontWeight: '600',
     color: colors.textSecondary,
     marginBottom: spacing.xs,
   },
@@ -244,8 +243,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
+    minHeight: 48,
     paddingHorizontal: spacing.md,
-    paddingVertical: 10,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -260,12 +260,13 @@ const styles = StyleSheet.create({
   },
   iosModalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   iosModalBox: {
-    backgroundColor: colors.screenBg,
+    backgroundColor: colors.cardBg,
     borderTopWidth: 1,
+    borderTopColor: colors.border,
     paddingBottom: spacing.lg,
   },
   iosModalHeader: {

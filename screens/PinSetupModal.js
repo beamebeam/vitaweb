@@ -115,11 +115,11 @@ export default function PinSetupModal({ visible, onClose, onComplete }) {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: colors.screenBg,
+    backgroundColor: colors.cardBg,
     borderTopLeftRadius: radius.lg + 6,
     borderTopRightRadius: radius.lg + 6,
     paddingTop: spacing.lg,

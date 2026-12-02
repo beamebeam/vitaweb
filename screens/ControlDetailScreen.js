@@ -266,9 +266,9 @@ export default function ControlDetailScreen({ route, navigation }) {
           <Ionicons
             name={visit.isCompleted ? 'checkmark-circle' : 'checkmark-circle-outline'}
             size={18}
-            color={visit.isCompleted ? colors.green : colors.screenBg}
+            color={visit.isCompleted ? colors.green : colors.onPrimary}
           />
-          <Text style={[styles.completedBtnText, visit.isCompleted ? { color: colors.green } : { color: colors.screenBg }]}>
+          <Text style={[styles.completedBtnText, visit.isCompleted ? { color: colors.green } : { color: colors.onPrimary }]}>
             {visit.isCompleted ? 'Kontrol ini sudah selesai dilakukan' : 'Tandai kontrol ini sudah selesai'}
           </Text>
         </TouchableOpacity>
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
   },
   completedBtnDone: {
     backgroundColor: colors.greenBg,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.green,
   },
   completedBtnText: {
@@ -685,7 +685,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingVertical: 8,
     borderRadius: radius.md,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
   },
@@ -695,13 +695,13 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: spacing.lg,
   },
   modalBox: {
-    backgroundColor: colors.screenBg,
+    backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     padding: spacing.lg,
     width: '100%',
@@ -723,9 +723,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   modalInput: {
-    backgroundColor: colors.cardBg,
-    borderWidth: 0.5,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
     borderColor: colors.border,
+    minHeight: 48,
     borderRadius: radius.md,
     padding: 10,
     fontSize: fontSize.body,
@@ -740,7 +741,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     borderRadius: radius.md,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
   },
@@ -756,17 +757,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalSaveText: {
-    color: colors.screenBg,
+    color: colors.onPrimary,
     fontSize: fontSize.small,
     fontWeight: '500',
   },
   pickerOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   pickerSheet: {
-    backgroundColor: colors.screenBg,
+    backgroundColor: colors.cardBg,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
     paddingTop: spacing.md,

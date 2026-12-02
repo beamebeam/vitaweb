@@ -3,7 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator,
 import Alert from '../utils/alert';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper, PrimaryButton } from '../components/Common';
-import { colors, spacing, fontSize, radius } from '../utils/theme';
+import { colors, spacing, fontSize, radius, shadow } from '../utils/theme';
 import { signInWithEmail, signUpWithEmail, resetPasswordForEmail, updatePassword } from '../utils/storage';
 import { isSupabaseConfigured } from '../utils/supabaseClient';
 
@@ -103,6 +103,7 @@ export default function AuthScreen({ recoveryMode = false, onPasswordReset }) {
             </View>
           )}
 
+          <View style={styles.formCard}>
           {!recoveryMode && <View style={styles.field}>
             <Text style={styles.label}>Email</Text>
             <TextInput
@@ -116,7 +117,6 @@ export default function AuthScreen({ recoveryMode = false, onPasswordReset }) {
               autoComplete="email"
             />
           </View>}
-
           <View style={styles.field}>
             <Text style={styles.label}>Password</Text>
             <TextInput
@@ -171,6 +171,7 @@ export default function AuthScreen({ recoveryMode = false, onPasswordReset }) {
               </Text>
             </Text>
           </TouchableOpacity>}
+          </View>
 
           {!recoveryMode && <Text style={styles.footerNote}>
             Data kesehatanmu tersimpan aman di akunmu sendiri dan tidak bisa dilihat pengguna lain.
@@ -185,12 +186,13 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
   },
   iconCircle: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: 22,
     backgroundColor: colors.greenBg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -198,52 +200,68 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '500',
+    fontSize: 30,
+    fontWeight: '700',
+    letterSpacing: -0.8,
     color: colors.textPrimary,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: fontSize.bodyLg,
+    fontSize: fontSize.body,
     color: colors.textSecondary,
     textAlign: 'center',
-    marginBottom: spacing.xl,
-    marginTop: 2,
+    marginBottom: spacing.lg,
+    marginTop: 4,
+  },
+  formCard: {
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
+    backgroundColor: colors.cardBg,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
+    ...shadow.raised,
   },
   warningBox: {
     flexDirection: 'row',
-    gap: spacing.xs,
-    backgroundColor: colors.redBg,
+    gap: spacing.sm,
+    backgroundColor: colors.amberBg,
     borderRadius: radius.md,
-    padding: spacing.sm + 2,
-    marginBottom: spacing.lg,
+    padding: spacing.sm + 4,
+    marginBottom: spacing.md,
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
   },
   warningText: {
     flex: 1,
     fontSize: fontSize.caption,
-    color: colors.red,
-    lineHeight: 16,
+    color: colors.brown,
+    lineHeight: 17,
   },
   field: {
     marginBottom: spacing.md,
   },
   label: {
-    fontSize: fontSize.small,
+    fontSize: fontSize.caption,
+    fontWeight: '600',
     color: colors.textSecondary,
-    marginBottom: spacing.xs,
+    marginBottom: 6,
   },
   input: {
-    backgroundColor: colors.cardBg,
-    borderWidth: 0.5,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
+    minHeight: 48,
     paddingHorizontal: spacing.md,
-    paddingVertical: 10,
+    paddingVertical: 12,
     fontSize: fontSize.body,
     color: colors.textPrimary,
   },
   linkText: {
     fontSize: fontSize.caption,
+    fontWeight: '600',
     color: colors.green,
     textAlign: 'right',
   },
@@ -257,13 +275,15 @@ const styles = StyleSheet.create({
   },
   switchModeTextBold: {
     color: colors.green,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   footerNote: {
-    fontSize: fontSize.caption - 1,
+    fontSize: 11,
     color: colors.textTertiary,
     textAlign: 'center',
-    marginTop: spacing.xl,
-    lineHeight: 15,
+    marginTop: spacing.lg,
+    lineHeight: 16,
+    maxWidth: 420,
+    alignSelf: 'center',
   },
 });

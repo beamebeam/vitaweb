@@ -128,7 +128,7 @@ export default function PinLockScreen({ onUnlock, onLogout }) {
         <TouchableOpacity onPress={handleForgotPin} disabled={sendingReset}>
           <Text style={styles.linkText}>{sendingReset ? 'Mengirim...' : 'Lupa PIN?'}</Text>
         </TouchableOpacity>
-        <Text style={styles.linkDivider}>·</Text>
+        <Text style={styles.linkDivider}>Â·</Text>
         <TouchableOpacity onPress={handleLogout}>
           <Text style={styles.linkText}>Keluar</Text>
         </TouchableOpacity>
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: fontSize.small,
-    color: 'rgba(255,255,255,0.7)',
+    color: colors.onPrimaryMuted,
     marginBottom: spacing.xl,
   },
   pinDots: {
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.4)',
+    borderColor: 'rgba(255,255,255,0.6)',
   },
   pinDotFilled: {
     backgroundColor: '#fff',

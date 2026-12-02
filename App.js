@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ActivityIndicator } from 'react-native';
-import { NavigationContainer, createNavigationContainerRef, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef, DefaultTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -258,15 +258,15 @@ export default function App() {
             <NavigationContainer
               ref={navigationRef}
               theme={{
-                ...DarkTheme,
+                ...DefaultTheme,
                 colors: {
-                  ...DarkTheme.colors,
-                  primary: colors.textPrimary,
+                  ...DefaultTheme.colors,
+                  primary: colors.green,
                   background: colors.screenBg,
-                  card: colors.screenBg,
+                  card: colors.cardBg,
                   text: colors.textPrimary,
                   border: colors.border,
-                  notification: colors.textPrimary,
+                  notification: colors.green,
                 },
               }}
               onReady={() => {
@@ -284,27 +284,30 @@ export default function App() {
               <Tab.Navigator
                 screenOptions={({ route }) => ({
                   headerShown: false,
-                  tabBarActiveTintColor: colors.textPrimary,
+                  tabBarActiveTintColor: colors.green,
                   tabBarInactiveTintColor: colors.textTertiary,
                   // Di desktop, tab bar bawah bawaan disembunyikan total - digantikan SidebarNav di kiri.
                   tabBarStyle: isDesktop
                     ? { display: 'none' }
                     : {
-                        borderTopWidth: 1,
-                        borderTopColor: colors.border,
-                        backgroundColor: colors.screenBg,
-                        height: 76,
-                        paddingTop: 12,
-                        paddingBottom: 12,
+                        borderTopWidth: 0,
+                        backgroundColor: colors.cardBg,
+                        height: 72,
+                        paddingTop: 8,
+                        paddingBottom: 10,
+                        shadowColor: '#0F172A',
+                        shadowOffset: { width: 0, height: -2 },
+                        shadowOpacity: 0.06,
+                        shadowRadius: 12,
                       },
                   tabBarLabelStyle: {
-                    fontSize: 9,
-                    letterSpacing: 1.2,
-                    textTransform: 'uppercase',
+                    fontSize: 10,
+                    fontWeight: '600',
+                    letterSpacing: 0.2,
                   },
                   tabBarIcon: ({ color, focused }) => {
                     const name = focused ? ICONS[route.name] : `${ICONS[route.name]}-outline`;
-                    return <Ionicons name={name} size={20} color={color} />;
+                    return <Ionicons name={name} size={21} color={color} />;
                   },
                 })}
               >

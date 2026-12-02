@@ -334,9 +334,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   input: {
-    backgroundColor: colors.cardBg,
-    borderWidth: 0.5,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
     borderColor: colors.border,
+    minHeight: 48,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 6,
     borderRadius: radius.full,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
   },
   tagActive: {

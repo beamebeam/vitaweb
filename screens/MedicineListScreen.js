@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { ScreenWrapper, Badge, ErrorState } from '../components/Common';
-import { colors, spacing, fontSize, radius } from '../utils/theme';
+import { colors, spacing, fontSize, radius, shadow } from '../utils/theme';
 import { getMedicines } from '../utils/storage';
 
 export default function MedicineListScreen({ navigation }) {
@@ -39,7 +39,7 @@ export default function MedicineListScreen({ navigation }) {
           accessibilityLabel="Tambah obat"
           style={styles.headerIconButton}
         >
-          <Ionicons name="add" size={24} color={colors.textSecondary} />
+          <Ionicons name="add" size={24} color={colors.green} />
         </TouchableOpacity>
       </View>
 
@@ -94,7 +94,7 @@ export default function MedicineListScreen({ navigation }) {
                 <View
                   style={[
                     styles.progressFill,
-                    { width: `${percent}%`, backgroundColor: isLow ? colors.red : colors.amber },
+                    { width: `${percent}%`, backgroundColor: isLow ? colors.red : colors.green },
                   ]}
                 />
               </View>
@@ -129,73 +129,84 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
   },
   headerTitle: {
     fontSize: fontSize.h1 - 4,
-    fontWeight: '500',
+    fontWeight: '700',
+    letterSpacing: -0.4,
     color: colors.textPrimary,
   },
   headerIconButton: {
-    minWidth: 44,
-    minHeight: 44,
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.cardBg,
+    ...shadow.card,
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xl,
   },
   sectionHeading: {
-    fontSize: fontSize.body,
-    fontWeight: '500',
+    fontSize: fontSize.bodyLg,
+    fontWeight: '700',
+    letterSpacing: -0.2,
     color: colors.textPrimary,
-    marginBottom: spacing.sm,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm + 4,
   },
   emptyText: {
     fontSize: fontSize.small,
     color: colors.textTertiary,
+    lineHeight: 19,
   },
   medCard: {
-    backgroundColor: colors.cardBgWhite,
-    borderWidth: 0.5,
-    borderColor: colors.border,
+    backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     padding: spacing.md,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.sm + 4,
+    ...shadow.card,
   },
   medCardTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: spacing.sm,
+    marginBottom: spacing.sm + 2,
+    gap: spacing.sm,
   },
   medNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: 6,
     flexWrap: 'wrap',
   },
   medName: {
     fontSize: fontSize.bodyLg,
-    fontWeight: '500',
+    fontWeight: '600',
     color: colors.textPrimary,
   },
   medSub: {
     fontSize: fontSize.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
+    color: colors.textTertiary,
+    marginTop: 3,
   },
   stockValue: {
     fontSize: fontSize.h2,
-    fontWeight: '500',
+    fontWeight: '700',
+    letterSpacing: -0.4,
   },
   stockLabel: {
-    fontSize: fontSize.caption,
+    fontSize: 11,
+    color: colors.textTertiary,
   },
   progressBg: {
-    height: 5,
-    backgroundColor: colors.cardBg,
+    height: 6,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: radius.full,
+    overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
@@ -205,9 +216,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.cardBg,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: radius.lg,
     padding: spacing.md,
+    minHeight: 56,
     marginBottom: spacing.sm,
   },
   medNameInactive: {

@@ -1,12 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, Platform, StatusBar, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, fontSize, radius, fontFamily } from '../utils/theme';
+import { colors, spacing, fontSize, radius, fontFamily, shadow } from '../utils/theme';
 
 // ===== ScreenWrapper =====
 // Pembungkus halaman yang menghitung status bar dengan benar di Android & iOS
-// Ini memperbaiki masalah konten tertutup status bar
 export function ScreenWrapper({ children, style }) {
   const insets = useSafeAreaInsets();
   return (
@@ -17,7 +16,7 @@ export function ScreenWrapper({ children, style }) {
         style,
       ]}
     >
-      <StatusBar barStyle="light-content" backgroundColor={colors.screenBg} />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.screenBg} />
       {children}
     </View>
   );
@@ -36,10 +35,12 @@ export function ScreenHeader({ title, onBack, rightIcon, onRightPress }) {
             accessibilityLabel="Kembali"
             style={styles.headerIconButton}
           >
-            <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
+            <Ionicons name="arrow-back" size={20} color={colors.textPrimary} />
           </TouchableOpacity>
         )}
-        <Text style={styles.headerTitle}>{title}</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          {title}
+        </Text>
       </View>
       {rightIcon && (
         <TouchableOpacity
@@ -48,7 +49,7 @@ export function ScreenHeader({ title, onBack, rightIcon, onRightPress }) {
           accessibilityLabel="Aksi tambahan"
           style={styles.headerIconButton}
         >
-          <Ionicons name={rightIcon} size={20} color={colors.textSecondary} />
+          <Ionicons name={rightIcon} size={20} color={colors.textPrimary} />
         </TouchableOpacity>
       )}
     </View>
@@ -80,13 +81,13 @@ export function BottomNav({ activeTab, onTabPress }) {
           >
             <Ionicons
               name={isActive ? item.icon.replace('-outline', '') : item.icon}
-              size={20}
+              size={21}
               color={isActive ? colors.green : colors.textTertiary}
             />
             <Text
               style={[
                 styles.navLabel,
-                isActive && { color: colors.green, fontWeight: '500' },
+                isActive && { color: colors.green, fontWeight: '600' },
               ]}
             >
               {item.label}
@@ -104,7 +105,7 @@ export function Badge({ text, variant = 'gray' }) {
     green: { bg: colors.greenBg, text: colors.green },
     amber: { bg: colors.amberBg, text: colors.amber },
     red: { bg: colors.redBg, text: colors.red },
-    gray: { bg: colors.cardBg, text: colors.textSecondary },
+    gray: { bg: colors.surfaceMuted, text: colors.textSecondary },
   };
   const v = variants[variant] || variants.gray;
   return (
@@ -122,7 +123,7 @@ export function Card({ children, style }) {
 export function ErrorState({ message = 'Terjadi kesalahan saat memuat data.', onRetry }) {
   return (
     <View style={styles.errorState}>
-      <Ionicons name="alert-circle-outline" size={20} color={colors.red} />
+      <Ionicons name="alert-circle-outline" size={22} color={colors.red} />
       <Text style={styles.errorStateText}>{message}</Text>
       {onRetry && (
         <TouchableOpacity
@@ -141,21 +142,21 @@ export function ErrorState({ message = 'Terjadi kesalahan saat memuat data.', on
 // ===== PrimaryButton =====
 export function PrimaryButton({ title, onPress, variant = 'primary', disabled }) {
   const variants = {
-    primary: { bg: colors.green, text: colors.screenBg },
-    secondary: { bg: colors.cardBg, text: colors.green, border: colors.green },
-    danger: { bg: colors.redBg, text: colors.red, border: colors.red },
+    primary: { bg: colors.green, text: colors.onPrimary },
+    secondary: { bg: colors.greenBg, text: colors.green },
+    danger: { bg: colors.redBg, text: colors.red },
   };
   const v = variants[variant] || variants.primary;
   return (
     <TouchableOpacity
       style={[
         styles.button,
-        { backgroundColor: v.bg, borderColor: v.border, borderWidth: v.border ? 1 : 0 },
+        { backgroundColor: v.bg },
         disabled && { opacity: 0.5 },
       ]}
       onPress={onPress}
       disabled={disabled}
-      activeOpacity={0.75}
+      activeOpacity={0.8}
     >
       <Text style={[styles.buttonText, { color: v.text }]}>{title}</Text>
     </TouchableOpacity>
@@ -172,86 +173,87 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
   },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
+    flex: 1,
   },
   headerTitle: {
-    fontSize: fontSize.h2,
+    fontSize: fontSize.h1 - 4,
     fontFamily: fontFamily.heading,
-    fontWeight: '400',
-    letterSpacing: -0.2,
+    fontWeight: '600',
+    letterSpacing: -0.4,
     color: colors.textPrimary,
+    flexShrink: 1,
   },
   headerIconButton: {
     width: 44,
     height: 44,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: -6,
+    backgroundColor: colors.cardBg,
+    ...shadow.card,
   },
   navbar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.screenBg,
+    paddingTop: spacing.sm,
+    backgroundColor: colors.cardBg,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    ...shadow.nav,
   },
   navItem: {
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: 4,
     minHeight: 48,
+    minWidth: 56,
     paddingHorizontal: spacing.sm,
+    justifyContent: 'center',
   },
   navLabel: {
-    fontSize: fontSize.caption - 1,
+    fontSize: 11,
     fontFamily: fontFamily.body,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    letterSpacing: 0.2,
     color: colors.textTertiary,
   },
   badge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: radius.full,
     alignSelf: 'flex-start',
   },
   badgeText: {
-    fontSize: fontSize.caption - 1,
+    fontSize: 10,
     fontFamily: fontFamily.body,
-    fontWeight: '600',
-    letterSpacing: 1.2,
+    fontWeight: '700',
+    letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
   card: {
-    backgroundColor: colors.screenBg,
+    backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadow.card,
   },
   button: {
-    borderRadius: radius.lg,
+    borderRadius: 16,
     minHeight: 48,
-    paddingVertical: 12,
+    paddingVertical: 13,
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonText: {
-    fontSize: fontSize.caption,
+    fontSize: fontSize.body,
     fontFamily: fontFamily.body,
     fontWeight: '600',
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
+    letterSpacing: 0.1,
   },
   errorState: {
     alignItems: 'center',
@@ -275,7 +277,5 @@ const styles = StyleSheet.create({
     fontSize: fontSize.small,
     fontFamily: fontFamily.body,
     fontWeight: '600',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
   },
 });

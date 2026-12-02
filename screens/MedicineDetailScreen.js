@@ -595,7 +595,7 @@ export default function MedicineDetailScreen({ route, navigation }) {
 
             <View style={styles.quickActionRow}>
               <TouchableOpacity style={styles.quickActionPrimary} onPress={handleQuickTaken}>
-                <Ionicons name="checkmark-circle" size={16} color={colors.screenBg} />
+                <Ionicons name="checkmark-circle" size={16} color={colors.onPrimary} />
                 <Text style={styles.quickActionPrimaryText}>Minum sekarang</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.quickActionSecondary} onPress={handleOpenManualLog}>
@@ -1174,7 +1174,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     paddingVertical: 10,
     borderRadius: radius.md,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.green,
     backgroundColor: colors.greenBg,
   },
@@ -1200,7 +1200,7 @@ const styles = StyleSheet.create({
   quickActionPrimaryText: {
     fontSize: fontSize.small,
     fontWeight: '500',
-    color: colors.screenBg,
+    color: colors.onPrimary,
   },
   quickActionSecondary: {
     flex: 1,
@@ -1211,7 +1211,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     paddingVertical: 12,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
   },
   quickActionSecondaryText: {
@@ -1298,13 +1298,13 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: spacing.lg,
   },
   modalBox: {
-    backgroundColor: colors.screenBg,
+    backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     padding: spacing.lg,
     width: '100%',
@@ -1322,9 +1322,10 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   modalInput: {
-    backgroundColor: colors.cardBg,
-    borderWidth: 0.5,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
     borderColor: colors.border,
+    minHeight: 48,
     borderRadius: radius.md,
     padding: 10,
     fontSize: fontSize.body,
@@ -1338,7 +1339,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 10,
     borderRadius: radius.md,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
   },
@@ -1361,7 +1362,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalSaveText: {
-    color: colors.screenBg,
+    color: colors.onPrimary,
     fontSize: fontSize.small,
     fontWeight: '500',
   },

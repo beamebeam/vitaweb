@@ -11,12 +11,12 @@ export default {
     version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
-    userInterfaceStyle: 'dark',
+    userInterfaceStyle: 'light',
     newArchEnabled: true,
     splash: {
       image: './assets/splash-icon.png',
       resizeMode: 'contain',
-      backgroundColor: '#121212',
+      backgroundColor: '#F4F6FB',
     },
     ios: {
       supportsTablet: true,
@@ -24,7 +24,7 @@ export default {
     android: {
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#121212',
+        backgroundColor: '#F4F6FB',
       },
       edgeToEdgeEnabled: true,
     },

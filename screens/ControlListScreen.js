@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, ScrollView, TouchableOpacity } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { ScreenWrapper, Badge, ErrorState } from '../components/Common';
-import { colors, spacing, fontSize, radius } from '../utils/theme';
+import { colors, spacing, fontSize, radius, shadow } from '../utils/theme';
 import {
   getControlVisits,
   getUpcomingControlVisit,
@@ -49,7 +49,7 @@ export default function ControlListScreen({ navigation }) {
           accessibilityLabel="Tambah kontrol"
           style={styles.headerIconButton}
         >
-          <Ionicons name="add" size={24} color={colors.textSecondary} />
+          <Ionicons name="add" size={24} color={colors.green} />
         </TouchableOpacity>
       </View>
 
@@ -176,32 +176,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
   },
   headerTitle: {
     fontSize: fontSize.h1 - 4,
-    fontWeight: '500',
+    fontWeight: '700',
+    letterSpacing: -0.4,
     color: colors.textPrimary,
   },
   headerIconButton: {
-    minWidth: 44,
-    minHeight: 44,
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.cardBg,
+    ...shadow.card,
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xl,
   },
   sectionHeading: {
-    fontSize: fontSize.body,
-    fontWeight: '500',
+    fontSize: fontSize.bodyLg,
+    fontWeight: '700',
+    letterSpacing: -0.2,
     color: colors.textPrimary,
-    marginBottom: spacing.sm,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm + 4,
   },
   emptyText: {
     fontSize: fontSize.small,
     color: colors.textTertiary,
+    lineHeight: 19,
   },
 
   upcomingCard: {
@@ -211,93 +219,93 @@ const styles = StyleSheet.create({
     backgroundColor: colors.greenBg,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.greenSoft,
+    ...shadow.card,
   },
   upcomingCardToday: {
     backgroundColor: colors.green,
-    borderColor: colors.green,
+    backgroundImage: colors.heroGradient,
   },
   upcomingCardDanger: {
     backgroundColor: colors.redBg,
-    borderColor: colors.red,
   },
   upcomingIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.6)',
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.cardBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   upcomingLabel: {
     fontSize: fontSize.caption,
-    fontWeight: '500',
+    fontWeight: '700',
     color: colors.green,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.2,
   },
   upcomingDate: {
     fontSize: fontSize.h2,
-    fontWeight: '500',
+    fontWeight: '700',
+    letterSpacing: -0.3,
     color: colors.textPrimary,
-    marginTop: 2,
+    marginTop: 3,
   },
   upcomingOverdueText: {
     fontSize: fontSize.caption,
     color: colors.red,
     marginTop: 4,
+    lineHeight: 17,
   },
   emptyUpcomingCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.sm + 4,
     backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     padding: spacing.md,
-    borderWidth: 0.5,
-    borderColor: colors.border,
+    minHeight: 72,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     borderStyle: 'dashed',
   },
   emptyUpcomingTitle: {
-    fontSize: fontSize.small,
-    fontWeight: '500',
-    color: colors.textSecondary,
+    fontSize: fontSize.body,
+    fontWeight: '600',
+    color: colors.textPrimary,
   },
   emptyUpcomingSub: {
     fontSize: fontSize.caption,
     color: colors.textTertiary,
-    marginTop: 1,
+    marginTop: 2,
   },
 
   visitCard: {
-    backgroundColor: colors.cardBgWhite,
-    borderWidth: 0.5,
-    borderColor: colors.border,
+    backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     padding: spacing.md,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.sm + 4,
+    ...shadow.card,
   },
   visitTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: spacing.sm,
   },
   visitDateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: spacing.xs + 2,
     flexWrap: 'wrap',
   },
   visitDate: {
-    fontSize: fontSize.small,
-    fontWeight: '500',
+    fontSize: fontSize.body,
+    fontWeight: '600',
     color: colors.textPrimary,
   },
   visitSub: {
     fontSize: fontSize.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
+    color: colors.textTertiary,
+    marginTop: 3,
   },
   visitActions: {
     flexDirection: 'row',
@@ -310,23 +318,24 @@ const styles = StyleSheet.create({
   vitalRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.xs,
-    marginTop: spacing.sm,
+    gap: spacing.sm,
+    marginTop: spacing.sm + 4,
   },
   vitalPill: {
-    backgroundColor: colors.cardBg,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 6,
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: 12,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: 8,
     minWidth: '47%',
   },
   vitalLabel: {
-    fontSize: fontSize.caption - 1,
+    fontSize: 11,
     color: colors.textTertiary,
   },
   vitalValue: {
     fontSize: fontSize.small,
-    fontWeight: '500',
+    fontWeight: '600',
     color: colors.textPrimary,
+    marginTop: 1,
   },
 });

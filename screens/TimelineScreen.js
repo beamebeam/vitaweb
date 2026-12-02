@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, ScrollView, TouchableOpacity, TextInput } from 
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { ScreenWrapper, ErrorState } from '../components/Common';
-import { colors, spacing, fontSize, radius } from '../utils/theme';
+import { colors, spacing, fontSize, radius, shadow } from '../utils/theme';
 import { getTimelineEntries, getControlVisitById, formatDateIndo, getTodayDateString } from '../utils/storage';
 
 const FILTERS = [
@@ -16,11 +16,11 @@ const FILTERS = [
 ];
 
 const TYPE_CONFIG = {
-  gejala: { icon: 'sad-outline', bg: colors.cardBg, color: colors.textSecondary },
-  kontrol: { icon: 'pulse-outline', bg: colors.cardBg, color: colors.textSecondary },
-  obat: { icon: 'medical-outline', bg: colors.cardBg, color: colors.textSecondary },
-  jurnal: { icon: 'document-text-outline', bg: colors.cardBg, color: colors.textSecondary },
-  milestone: { icon: 'flag-outline', bg: colors.cardBg, color: colors.textSecondary },
+  gejala: { icon: 'sad-outline', bg: colors.amberBg, color: colors.amber },
+  kontrol: { icon: 'pulse-outline', bg: colors.greenBg, color: colors.green },
+  obat: { icon: 'medical-outline', bg: colors.successBg, color: colors.success },
+  jurnal: { icon: 'document-text-outline', bg: colors.greenBg, color: colors.green },
+  milestone: { icon: 'flag-outline', bg: colors.redBg, color: colors.red },
 };
 
 const BULAN_NAMA = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -193,7 +193,7 @@ export default function TimelineScreen({ navigation }) {
             accessibilityLabel="Tambah catatan"
             style={styles.headerIconButton}
           >
-            <Ionicons name="add" size={24} color={colors.textSecondary} />
+            <Ionicons name="add" size={24} color={colors.green} />
           </TouchableOpacity>
         </View>
       </View>
@@ -414,45 +414,55 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
   },
   headerTitle: {
     fontSize: fontSize.h1 - 4,
-    fontWeight: '500',
+    fontWeight: '700',
+    letterSpacing: -0.4,
     color: colors.textPrimary,
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   viewToggleBtn: {
-    minWidth: 44,
-    minHeight: 44,
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.cardBg,
+    ...shadow.card,
   },
   headerIconButton: {
-    minWidth: 44,
-    minHeight: 44,
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.cardBg,
+    ...shadow.card,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: spacing.sm,
     backgroundColor: colors.cardBg,
-    borderRadius: radius.md,
+    borderRadius: 16,
+    minHeight: 48,
     paddingHorizontal: spacing.md,
     marginHorizontal: spacing.lg,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.sm + 4,
+    ...shadow.card,
   },
   searchInput: {
     flex: 1,
-    fontSize: fontSize.small,
+    fontSize: fontSize.body,
     color: colors.textPrimary,
-    paddingVertical: 9,
+    paddingVertical: 10,
   },
   filterScroll: {
     flexGrow: 0,
@@ -461,17 +471,17 @@ const styles = StyleSheet.create({
   filterContent: {
     paddingHorizontal: spacing.lg,
     paddingVertical: 2,
-    gap: spacing.xs,
+    gap: spacing.sm,
   },
   filterTag: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: 7,
+    minHeight: 36,
     borderRadius: radius.full,
-    borderWidth: 0.5,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
     borderColor: colors.border,
-    marginRight: spacing.xs,
     flexShrink: 0,
   },
   filterTagActive: {
@@ -485,22 +495,24 @@ const styles = StyleSheet.create({
   },
   filterTagTextActive: {
     color: colors.green,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.xs,
     paddingBottom: spacing.xl,
   },
   emptyText: {
     fontSize: fontSize.small,
     color: colors.textTertiary,
+    lineHeight: 19,
   },
   sectionHeading: {
-    fontSize: fontSize.body,
-    fontWeight: '500',
+    fontSize: fontSize.bodyLg,
+    fontWeight: '700',
+    letterSpacing: -0.2,
     color: colors.textPrimary,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.sm + 2,
   },
   monthDivider: {
     paddingVertical: spacing.xs,
@@ -508,36 +520,35 @@ const styles = StyleSheet.create({
   },
   monthDividerText: {
     fontSize: fontSize.caption,
-    fontWeight: '500',
+    fontWeight: '700',
     color: colors.textTertiary,
-    textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   timelineItem: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: spacing.sm + 4,
     paddingBottom: spacing.lg,
     position: 'relative',
   },
   timelineLine: {
     position: 'absolute',
-    left: 11,
-    top: 24,
+    left: 15,
+    top: 30,
     bottom: 0,
-    width: 1,
+    width: 2,
     backgroundColor: colors.border,
   },
   timelineDot: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   timelineBody: {
     flex: 1,
-    paddingTop: 1,
+    paddingTop: 2,
   },
   timelineTitleRow: {
     flexDirection: 'row',
@@ -545,8 +556,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   timelineTitle: {
-    fontSize: fontSize.small,
-    fontWeight: '500',
+    fontSize: fontSize.body,
+    fontWeight: '600',
     color: colors.textPrimary,
     flex: 1,
   },
@@ -557,27 +568,28 @@ const styles = StyleSheet.create({
   timelineDate: {
     fontSize: fontSize.caption,
     color: colors.textTertiary,
+    marginTop: 1,
   },
   timelineDesc: {
     fontSize: fontSize.caption,
     color: colors.textSecondary,
-    marginTop: 2,
-    lineHeight: 16,
+    marginTop: 3,
+    lineHeight: 17,
   },
   tagRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 4,
-    marginTop: spacing.xs,
+    gap: 6,
+    marginTop: spacing.sm,
   },
   tagChip: {
-    backgroundColor: colors.cardBg,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: radius.full,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
   tagChipText: {
-    fontSize: fontSize.caption - 1,
+    fontSize: 11,
     color: colors.textSecondary,
   },
   monthNav: {
@@ -585,10 +597,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: spacing.md,
+    backgroundColor: colors.cardBg,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.sm,
+    minHeight: 52,
+    ...shadow.card,
   },
   monthLabel: {
-    fontSize: fontSize.h2 - 2,
-    fontWeight: '500',
+    fontSize: fontSize.bodyLg,
+    fontWeight: '700',
     color: colors.textPrimary,
   },
   weekRow: {
@@ -604,16 +621,20 @@ const styles = StyleSheet.create({
   calendarGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    backgroundColor: colors.cardBg,
+    borderRadius: radius.lg,
+    paddingVertical: spacing.sm,
+    ...shadow.card,
   },
   calCell: {
     width: '14.28%',
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: 5,
   },
   calDayCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -630,29 +651,28 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   calDayTextToday: {
-    color: colors.screenBg,
-    fontWeight: '500',
+    color: colors.onPrimary,
+    fontWeight: '600',
   },
   calDayTextSelected: {
     color: colors.green,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   calDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
     backgroundColor: colors.amber,
-    marginTop: 2,
+    marginTop: 3,
   },
   calEntryCard: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    backgroundColor: colors.cardBgWhite,
-    borderWidth: 0.5,
-    borderColor: colors.border,
+    alignItems: 'center',
+    gap: spacing.sm + 4,
+    backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     padding: spacing.md,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.sm + 4,
+    ...shadow.card,
   },
 });

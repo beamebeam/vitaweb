@@ -19,7 +19,7 @@ export default function SidebarNav({ activeTab, onTabPress }) {
     <View style={styles.sidebar}>
       <View style={styles.brandRow}>
         <View style={styles.brandIcon}>
-          <Ionicons name="heart" size={18} color={colors.screenBg} />
+          <Ionicons name="heart" size={18} color={colors.green} />
         </View>
         <Text style={styles.brandText}>Vita</Text>
       </View>
@@ -32,6 +32,8 @@ export default function SidebarNav({ activeTab, onTabPress }) {
               key={item.key}
               style={[styles.navItem, isActive && styles.navItemActive]}
               onPress={() => onTabPress(item.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
             >
               <Ionicons
                 name={isActive ? item.iconActive : item.icon}
@@ -49,59 +51,54 @@ export default function SidebarNav({ activeTab, onTabPress }) {
 
 const styles = StyleSheet.create({
   sidebar: {
-    width: 220,
+    width: 240,
     borderRightWidth: 1,
     borderRightColor: colors.border,
-    backgroundColor: colors.screenBg,
-    paddingTop: spacing.xxl,
-    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.cardBg,
+    paddingTop: spacing.xl,
+    paddingHorizontal: spacing.md,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.sm + 2,
     paddingHorizontal: spacing.sm,
     marginBottom: spacing.section,
   },
   brandIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.sm,
-    backgroundColor: colors.cardBg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: colors.greenBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandText: {
-    fontSize: fontSize.h1,
+    fontSize: fontSize.h1 - 4,
     fontFamily: fontFamily.heading,
-    fontWeight: '400',
-    letterSpacing: -0.5,
+    fontWeight: '700',
+    letterSpacing: -0.4,
     color: colors.textPrimary,
   },
   navList: {
-    gap: spacing.xs,
+    gap: spacing.xs + 2,
   },
   navItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.sm + 2,
     minHeight: 48,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: 14,
   },
   navItemActive: {
-    backgroundColor: colors.cardBg,
-    borderLeftWidth: 2,
-    borderLeftColor: colors.textPrimary,
+    backgroundColor: colors.greenBg,
   },
   navLabel: {
     fontSize: fontSize.small,
     fontFamily: fontFamily.body,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   navLabelActive: {

@@ -130,10 +130,10 @@ export default function AddControlScreen({ navigation, route }) {
             <Ionicons
               name={isCompleted ? 'checkmark-circle' : 'checkmark-circle-outline'}
               size={20}
-              color={isCompleted ? colors.green : colors.screenBg}
+              color={isCompleted ? colors.green : colors.onPrimary}
             />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.completedToggleTitle, isCompleted ? { color: colors.green } : { color: colors.screenBg }]}>
+              <Text style={[styles.completedToggleTitle, isCompleted ? { color: colors.green } : { color: colors.onPrimary }]}>
                 {isCompleted ? 'Kontrol ini sudah selesai' : 'Tandai sebagai selesai'}
               </Text>
               <Text style={[styles.completedToggleSub, !isCompleted && { color: colors.greenSoft }]}>
@@ -237,9 +237,10 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   input: {
-    backgroundColor: colors.cardBg,
-    borderWidth: 0.5,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
     borderColor: colors.border,
+    minHeight: 48,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
@@ -275,7 +276,7 @@ const styles = StyleSheet.create({
   },
   completedToggleDone: {
     backgroundColor: colors.greenBg,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.green,
   },
   completedToggleTitle: {

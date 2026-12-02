@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
 import { ScreenWrapper, ErrorState } from '../components/Common';
-import { colors, spacing, fontSize, radius } from '../utils/theme';
+import { colors, spacing, fontSize, radius, shadow } from '../utils/theme';
 import {
   getProfile,
   saveProfile,
@@ -414,7 +414,7 @@ export default function SettingsScreen({ navigation }) {
             </View>
           </View>
           <TouchableOpacity style={styles.row} onPress={() => { setNewEmailInput(''); setShowChangeEmail(true); }}>
-            <View style={[styles.rowIcon, { backgroundColor: colors.cardBg }]}>
+            <View style={[styles.rowIcon, { backgroundColor: colors.surfaceMuted }]}>
               <Ionicons name="create-outline" size={16} color={colors.textSecondary} />
             </View>
             <View style={styles.rowBody}>
@@ -490,7 +490,7 @@ export default function SettingsScreen({ navigation }) {
 
           {(profile?.emergencyContacts || []).length > 0 && (profile?.emergencyContacts || []).length < 3 && (
             <TouchableOpacity style={[styles.row, { borderBottomWidth: 0 }]} onPress={handleOpenAddContact}>
-              <View style={[styles.rowIcon, { backgroundColor: colors.cardBg }]}>
+              <View style={[styles.rowIcon, { backgroundColor: colors.surfaceMuted }]}>
                 <Ionicons name="add" size={16} color={colors.textSecondary} />
               </View>
               <View style={styles.rowBody}>
@@ -510,7 +510,7 @@ export default function SettingsScreen({ navigation }) {
             <View style={styles.rowBody}>
               <Text style={styles.rowTitle}>Pengingat obat & kontrol</Text>
               <Text style={styles.rowSub}>
-                {profile?.notificationsEnabled ? 'Aktif · sesuai jam minum tiap obat' : 'Nonaktif'}
+                {profile?.notificationsEnabled ? 'Aktif Â· sesuai jam minum tiap obat' : 'Nonaktif'}
               </Text>
             </View>
             <TouchableOpacity
@@ -531,7 +531,7 @@ export default function SettingsScreen({ navigation }) {
             <View style={styles.rowBody}>
               <Text style={styles.rowTitle}>Kunci PIN</Text>
               <Text style={styles.rowSub}>
-                {profile?.pinEnabled ? 'Aktif · diminta saat membuka Vita' : 'Nonaktif'}
+                {profile?.pinEnabled ? 'Aktif Â· diminta saat membuka Vita' : 'Nonaktif'}
               </Text>
             </View>
             <TouchableOpacity
@@ -543,7 +543,7 @@ export default function SettingsScreen({ navigation }) {
           </View>
           {profile?.pinEnabled && (
             <TouchableOpacity style={[styles.row, { borderBottomWidth: 0 }]} onPress={handleOpenChangePin}>
-              <View style={[styles.rowIcon, { backgroundColor: colors.cardBg }]}>
+              <View style={[styles.rowIcon, { backgroundColor: colors.surfaceMuted }]}>
                 <Ionicons name="key-outline" size={16} color={colors.textSecondary} />
               </View>
               <View style={styles.rowBody}>
@@ -558,7 +558,7 @@ export default function SettingsScreen({ navigation }) {
         <Text style={styles.sectionHeading}>Data & backup</Text>
         <View style={styles.sectionCard}>
           <TouchableOpacity style={styles.row} onPress={handleExport} disabled={exporting}>
-            <View style={[styles.rowIcon, { backgroundColor: colors.cardBg }]}>
+            <View style={[styles.rowIcon, { backgroundColor: colors.surfaceMuted }]}>
               <Ionicons name="copy-outline" size={16} color={colors.textSecondary} />
             </View>
             <View style={styles.rowBody}>
@@ -568,7 +568,7 @@ export default function SettingsScreen({ navigation }) {
             <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
           </TouchableOpacity>
           <TouchableOpacity style={[styles.row, { borderBottomWidth: 0 }]} onPress={handleOpenImport} disabled={importing}>
-            <View style={[styles.rowIcon, { backgroundColor: colors.cardBg }]}>
+            <View style={[styles.rowIcon, { backgroundColor: colors.surfaceMuted }]}>
               <Ionicons name="clipboard-outline" size={16} color={colors.textSecondary} />
             </View>
             <View style={styles.rowBody}>
@@ -782,7 +782,7 @@ export default function SettingsScreen({ navigation }) {
               <Ionicons
                 name={copiedFeedback ? 'checkmark-circle' : 'copy-outline'}
                 size={16}
-                color={colors.screenBg}
+                color={colors.onPrimary}
               />
               <Text style={styles.copyButtonText}>
                 {copiedFeedback ? 'Tersalin!' : 'Salin ke clipboard'}
@@ -875,11 +875,13 @@ export default function SettingsScreen({ navigation }) {
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
   },
   headerTitle: {
     fontSize: fontSize.h1 - 4,
-    fontWeight: '500',
+    fontWeight: '700',
+    letterSpacing: -0.4,
     color: colors.textPrimary,
   },
   scrollContent: {
@@ -887,39 +889,40 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   sectionHeading: {
-    fontSize: fontSize.caption,
-    fontWeight: '500',
-    color: colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textTertiary,
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.8,
     marginBottom: spacing.sm,
-    marginTop: spacing.md,
+    marginTop: spacing.lg,
   },
   sectionCard: {
-    backgroundColor: colors.cardBgWhite,
+    backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
-    borderWidth: 0.5,
-    borderColor: colors.border,
     overflow: 'hidden',
+    ...shadow.card,
   },
   sectionNote: {
     fontSize: fontSize.caption,
     color: colors.textTertiary,
     marginTop: spacing.sm,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderBottomWidth: 0.5,
+    gap: spacing.sm + 4,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 14,
+    minHeight: 64,
+    borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   rowIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: radius.md,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -927,19 +930,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rowTitle: {
-    fontSize: fontSize.small,
-    fontWeight: '500',
+    fontSize: fontSize.body,
+    fontWeight: '600',
     color: colors.textPrimary,
   },
   rowSub: {
     fontSize: fontSize.caption,
-    color: colors.textSecondary,
-    marginTop: 1,
+    color: colors.textTertiary,
+    marginTop: 2,
   },
   toggle: {
-    width: 44,
-    height: 26,
-    borderRadius: 13,
+    width: 48,
+    height: 28,
+    borderRadius: 14,
     padding: 3,
   },
   toggleOn: {
@@ -947,32 +950,34 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   toggleOff: {
-    backgroundColor: colors.border,
+    backgroundColor: colors.borderStrong,
     alignItems: 'flex-start',
   },
   toggleKnob: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#fff',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#FFFFFF',
   },
   toggleKnobOn: {},
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: spacing.lg,
   },
   modalBox: {
-    backgroundColor: colors.screenBg,
-    borderRadius: radius.lg,
+    backgroundColor: colors.cardBg,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     width: '100%',
+    maxWidth: 460,
+    ...shadow.raised,
   },
   modalTitle: {
     fontSize: fontSize.h2,
-    fontWeight: '500',
+    fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
@@ -980,71 +985,82 @@ const styles = StyleSheet.create({
     fontSize: fontSize.small,
     color: colors.textSecondary,
     marginBottom: spacing.md,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   modalInput: {
-    backgroundColor: colors.cardBg,
-    borderWidth: 0.5,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
-    padding: 10,
+    minHeight: 48,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 12,
     fontSize: fontSize.body,
+    color: colors.textPrimary,
     marginBottom: spacing.md,
   },
   modalFieldLabelSmall: {
     fontSize: fontSize.caption,
+    fontWeight: '600',
     color: colors.textSecondary,
-    marginBottom: spacing.xs,
+    marginBottom: 6,
   },
   linkText: {
     fontSize: fontSize.caption,
     color: colors.green,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   modalButtons: {
     flexDirection: 'row',
     gap: spacing.sm,
+    marginTop: spacing.xs,
   },
   modalCancelBtn: {
     flex: 1,
-    padding: 10,
-    borderRadius: radius.md,
-    borderWidth: 0.5,
-    borderColor: colors.border,
+    minHeight: 48,
+    borderRadius: 14,
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
   },
   modalCancelText: {
     color: colors.textSecondary,
-    fontSize: fontSize.small,
+    fontSize: fontSize.body,
+    fontWeight: '600',
   },
   modalSaveBtn: {
     flex: 1,
-    padding: 10,
-    borderRadius: radius.md,
+    minHeight: 48,
+    borderRadius: 14,
     backgroundColor: colors.green,
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
   },
   modalDeleteBtn: {
     flex: 1,
-    padding: 10,
-    borderRadius: radius.md,
+    minHeight: 48,
+    borderRadius: 14,
     backgroundColor: colors.red,
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
   },
   modalSaveText: {
-    color: colors.screenBg,
-    fontSize: fontSize.small,
-    fontWeight: '500',
+    color: colors.onPrimary,
+    fontSize: fontSize.body,
+    fontWeight: '600',
   },
   exportPreviewBox: {
-    backgroundColor: colors.cardBg,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: radius.md,
     padding: spacing.sm,
     maxHeight: 220,
     marginBottom: spacing.md,
   },
   exportPreviewText: {
-    fontSize: 10,
+    fontSize: 11,
     color: colors.textSecondary,
     fontFamily: 'monospace',
   },
@@ -1052,19 +1068,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs,
+    gap: spacing.sm,
     backgroundColor: colors.green,
-    borderRadius: radius.md,
+    borderRadius: 14,
+    minHeight: 48,
     paddingVertical: 12,
     marginBottom: spacing.sm,
   },
   copyButtonText: {
-    color: colors.screenBg,
-    fontSize: fontSize.small,
-    fontWeight: '500',
+    color: colors.onPrimary,
+    fontSize: fontSize.body,
+    fontWeight: '600',
   },
   modalCancelBtnFull: {
-    paddingVertical: 10,
+    minHeight: 44,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   pasteButton: {
@@ -1072,24 +1090,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.green,
     backgroundColor: colors.greenBg,
-    borderRadius: radius.md,
+    borderRadius: 14,
+    minHeight: 44,
     paddingVertical: 9,
     marginBottom: spacing.sm,
   },
   pasteButtonText: {
     color: colors.green,
     fontSize: fontSize.caption,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   importTextarea: {
-    backgroundColor: colors.cardBg,
-    borderWidth: 0.5,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
-    padding: spacing.sm,
+    padding: spacing.sm + 2,
     fontSize: fontSize.caption,
     color: colors.textPrimary,
     minHeight: 140,
