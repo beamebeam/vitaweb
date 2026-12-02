@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ActivityIndicator } from 'react-native';
-import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -258,8 +258,9 @@ export default function App() {
             <NavigationContainer
               ref={navigationRef}
               theme={{
-                dark: true,
+                ...DarkTheme,
                 colors: {
+                  ...DarkTheme.colors,
                   primary: colors.textPrimary,
                   background: colors.screenBg,
                   card: colors.screenBg,
