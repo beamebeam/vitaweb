@@ -48,8 +48,8 @@ export function FieldLabel({ children, required }) {
 
 // ===== Style input HTML native untuk web (dipakai hanya saat Platform.OS === 'web') =====
 const webInputStyle = {
-  backgroundColor: colors.cardBg,
-  border: `0.5px solid ${colors.border}`,
+  backgroundColor: colors.screenBg,
+  border: `1px solid ${colors.border}`,
   borderRadius: radius.md,
   paddingLeft: spacing.md,
   paddingRight: spacing.md,
@@ -60,7 +60,7 @@ const webInputStyle = {
   width: '100%',
   boxSizing: 'border-box',
   fontFamily: 'inherit',
-  outline: `2px solid ${colors.green}`,
+  outline: `2px solid ${colors.textPrimary}`,
   outlineOffset: 1,
 };
 
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   },
   pickerInput: {
     backgroundColor: colors.cardBg,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
@@ -265,15 +265,14 @@ const styles = StyleSheet.create({
   },
   iosModalBox: {
     backgroundColor: colors.screenBg,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
+    borderTopWidth: 1,
     paddingBottom: spacing.lg,
   },
   iosModalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     padding: spacing.md,
-    borderBottomWidth: 0.5,
+    borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   iosModalCancel: {

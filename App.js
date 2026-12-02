@@ -257,6 +257,17 @@ export default function App() {
           <View style={{ flex: 1, width: '100%', maxWidth: isDesktop ? 720 : undefined }}>
             <NavigationContainer
               ref={navigationRef}
+              theme={{
+                dark: true,
+                colors: {
+                  primary: colors.textPrimary,
+                  background: colors.screenBg,
+                  card: colors.screenBg,
+                  text: colors.textPrimary,
+                  border: colors.border,
+                  notification: colors.textPrimary,
+                },
+              }}
               onReady={() => {
                 const rootState = navigationRef.current?.getRootState();
                 setActiveTabName(rootState?.routes?.[rootState.index]?.name || 'Beranda');
@@ -272,21 +283,23 @@ export default function App() {
               <Tab.Navigator
                 screenOptions={({ route }) => ({
                   headerShown: false,
-                  tabBarActiveTintColor: colors.green,
+                  tabBarActiveTintColor: colors.textPrimary,
                   tabBarInactiveTintColor: colors.textTertiary,
                   // Di desktop, tab bar bawah bawaan disembunyikan total - digantikan SidebarNav di kiri.
                   tabBarStyle: isDesktop
                     ? { display: 'none' }
                     : {
-                        borderTopWidth: 0.5,
+                        borderTopWidth: 1,
                         borderTopColor: colors.border,
                         backgroundColor: colors.screenBg,
-                        height: 64,
-                        paddingTop: 6,
-                        paddingBottom: 8,
+                        height: 76,
+                        paddingTop: 12,
+                        paddingBottom: 12,
                       },
                   tabBarLabelStyle: {
-                    fontSize: 10,
+                    fontSize: 9,
+                    letterSpacing: 1.2,
+                    textTransform: 'uppercase',
                   },
                   tabBarIcon: ({ color, focused }) => {
                     const name = focused ? ICONS[route.name] : `${ICONS[route.name]}-outline`;

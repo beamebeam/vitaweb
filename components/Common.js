@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Platform, StatusBar, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, fontSize, radius } from '../utils/theme';
+import { colors, spacing, fontSize, radius, fontFamily } from '../utils/theme';
 
 // ===== ScreenWrapper =====
 // Pembungkus halaman yang menghitung status bar dengan benar di Android & iOS
@@ -17,7 +17,7 @@ export function ScreenWrapper({ children, style }) {
         style,
       ]}
     >
-      <StatusBar barStyle="dark-content" backgroundColor={colors.screenBg} />
+      <StatusBar barStyle="light-content" backgroundColor={colors.screenBg} />
       {children}
     </View>
   );
@@ -172,7 +172,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
+    paddingTop: spacing.xxl,
+    paddingBottom: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -180,7 +183,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: fontSize.h2,
-    fontWeight: '500',
+    fontFamily: fontFamily.heading,
+    fontWeight: '400',
+    letterSpacing: -0.2,
     color: colors.textPrimary,
   },
   headerIconButton: {
@@ -193,47 +198,60 @@ const styles = StyleSheet.create({
   navbar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    paddingTop: spacing.sm,
-    borderTopWidth: 0.5,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
     borderTopColor: colors.border,
     backgroundColor: colors.screenBg,
   },
   navItem: {
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: spacing.md,
+    gap: spacing.sm,
+    minHeight: 48,
+    paddingHorizontal: spacing.sm,
   },
   navLabel: {
     fontSize: fontSize.caption - 1,
+    fontFamily: fontFamily.body,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
     color: colors.textTertiary,
   },
   badge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignSelf: 'flex-start',
   },
   badgeText: {
     fontSize: fontSize.caption - 1,
-    fontWeight: '500',
+    fontFamily: fontFamily.body,
+    fontWeight: '600',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
   card: {
-    backgroundColor: colors.cardBgWhite,
+    backgroundColor: colors.screenBg,
     borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 0.5,
+    padding: spacing.lg,
+    borderWidth: 1,
     borderColor: colors.border,
   },
   button: {
     borderRadius: radius.lg,
+    minHeight: 48,
     paddingVertical: 12,
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonText: {
-    fontSize: fontSize.bodyLg,
-    fontWeight: '500',
+    fontSize: fontSize.caption,
+    fontFamily: fontFamily.body,
+    fontWeight: '600',
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
   },
   errorState: {
     alignItems: 'center',
@@ -244,6 +262,7 @@ const styles = StyleSheet.create({
   errorStateText: {
     color: colors.textSecondary,
     fontSize: fontSize.small,
+    fontFamily: fontFamily.body,
     textAlign: 'center',
   },
   errorRetry: {
@@ -254,6 +273,9 @@ const styles = StyleSheet.create({
   errorRetryText: {
     color: colors.green,
     fontSize: fontSize.small,
-    fontWeight: '500',
+    fontFamily: fontFamily.body,
+    fontWeight: '600',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
 });

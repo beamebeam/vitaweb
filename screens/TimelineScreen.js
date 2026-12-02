@@ -16,11 +16,11 @@ const FILTERS = [
 ];
 
 const TYPE_CONFIG = {
-  gejala: { icon: 'sad-outline', bg: '#FDF3E3', color: '#854F0B' },
-  kontrol: { icon: 'pulse-outline', bg: '#E6F1FB', color: '#185FA5' },
-  obat: { icon: 'medical-outline', bg: '#EBF2EC', color: '#2D5A3D' },
-  jurnal: { icon: 'document-text-outline', bg: '#EAF3DE', color: '#3B6D11' },
-  milestone: { icon: 'flag-outline', bg: '#FBF0F0', color: '#A32D2D' },
+  gejala: { icon: 'sad-outline', bg: colors.cardBg, color: colors.textSecondary },
+  kontrol: { icon: 'pulse-outline', bg: colors.cardBg, color: colors.textSecondary },
+  obat: { icon: 'medical-outline', bg: colors.cardBg, color: colors.textSecondary },
+  jurnal: { icon: 'document-text-outline', bg: colors.cardBg, color: colors.textSecondary },
+  milestone: { icon: 'flag-outline', bg: colors.cardBg, color: colors.textSecondary },
 };
 
 const BULAN_NAMA = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
