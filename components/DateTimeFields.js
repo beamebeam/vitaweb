@@ -48,7 +48,7 @@ export function FieldLabel({ children, required }) {
 
 // ===== Style input HTML native untuk web (dipakai hanya saat Platform.OS === 'web') =====
 const webInputStyle = {
-  backgroundColor: colors.cardBg,
+  backgroundColor: colors.surfaceMuted,
   border: `1px solid ${colors.border}`,
   borderRadius: radius.md,
   paddingLeft: spacing.md,
