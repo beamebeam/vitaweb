@@ -461,7 +461,7 @@ export default function HomeScreen({ navigation }) {
                 <Ionicons
                   name="checkmark"
                   size={18}
-                  color={sudahDiminum ? colors.onPrimary : colors.textMuted}
+                  color={sudahDiminum ? colors.onPrimary : colors.textTertiary}
                 />
               </TouchableOpacity>
             </View>

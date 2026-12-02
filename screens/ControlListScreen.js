@@ -148,7 +148,7 @@ export default function ControlListScreen({ navigation }) {
                 {visit.cd4 && <VitalPill label="CD4" value={`${visit.cd4} sel/mm³`} />}
                 {visit.viralLoad && <VitalPill label="Viral load" value={`${visit.viralLoad}`} />}
                 {visit.bloodPressureSys && (
-                  <VitalPill label="Tensi" value={`${visit.bloodPressureSys}/${visit.bloodPressureDia}`} />
+                  <VitalPill label="Tensi" value={`${visit.bloodPressureSys}${visit.bloodPressureDia ? `/${visit.bloodPressureDia}` : ''}`} />
                 )}
                 {visit.weight && <VitalPill label="Berat" value={`${visit.weight} kg`} />}
               </View>

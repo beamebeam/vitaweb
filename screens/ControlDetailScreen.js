@@ -290,7 +290,10 @@ export default function ControlDetailScreen({ route, navigation }) {
           {visit.cd4 && <InfoRow label="CD4" value={`${visit.cd4} sel/mm³`} />}
           {visit.viralLoad && <InfoRow label="Viral load" value={visit.viralLoad} />}
           {visit.bloodPressureSys && (
-            <InfoRow label="Tensi" value={`${visit.bloodPressureSys}/${visit.bloodPressureDia} mmHg`} />
+            <InfoRow
+              label="Tensi"
+              value={`${visit.bloodPressureSys}${visit.bloodPressureDia ? `/${visit.bloodPressureDia}` : ''} mmHg`}
+            />
           )}
           {visit.weight && <InfoRow label="Berat badan" value={`${visit.weight} kg`} last />}
           <TouchableOpacity style={styles.addAttachmentBtn} onPress={handleOpenExamResult}>
@@ -653,11 +656,12 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   sectionHeading: {
-    fontSize: fontSize.body,
-    fontWeight: '500',
+    fontSize: fontSize.bodyLg,
+    fontWeight: '700',
+    letterSpacing: -0.2,
     color: colors.textPrimary,
-    marginBottom: spacing.sm,
-    marginTop: spacing.sm,
+    marginBottom: spacing.sm + 4,
+    marginTop: spacing.lg,
   },
   manageRow: {
     flexDirection: 'row',

@@ -291,7 +291,10 @@ export default function TimelineScreen({ navigation }) {
                         <View style={styles.tagRow}>
                           {visitData.bloodPressureSys && (
                             <View style={styles.tagChip}>
-                              <Text style={styles.tagChipText}>Tensi {visitData.bloodPressureSys}/{visitData.bloodPressureDia}</Text>
+                              <Text style={styles.tagChipText}>
+                                Tensi {visitData.bloodPressureSys}
+                                {visitData.bloodPressureDia ? `/${visitData.bloodPressureDia}` : ''}
+                              </Text>
                             </View>
                           )}
                           {visitData.weight && (
@@ -466,11 +469,13 @@ const styles = StyleSheet.create({
   },
   filterScroll: {
     flexGrow: 0,
+    flexShrink: 0,
+    height: 40,
     marginBottom: spacing.md,
   },
   filterContent: {
     paddingHorizontal: spacing.lg,
-    paddingVertical: 2,
+    alignItems: 'center',
     gap: spacing.sm,
   },
   filterTag: {

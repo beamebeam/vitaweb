@@ -583,7 +583,7 @@ export default function MedicineDetailScreen({ route, navigation }) {
                 <View
                   style={[
                     styles.progressFill,
-                    { width: `${percent}%`, backgroundColor: colors.amber },
+                    { width: `${percent}%`, backgroundColor: isStockLow ? colors.red : colors.green },
                   ]}
                 />
               </View>
@@ -1076,11 +1076,12 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   sectionHeading: {
-    fontSize: fontSize.body,
-    fontWeight: '500',
+    fontSize: fontSize.bodyLg,
+    fontWeight: '700',
+    letterSpacing: -0.2,
     color: colors.textPrimary,
-    marginBottom: spacing.sm,
-    marginTop: spacing.sm,
+    marginBottom: spacing.sm + 4,
+    marginTop: spacing.lg,
   },
   sectionSubNote: {
     fontSize: fontSize.caption - 1,
