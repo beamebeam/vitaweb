@@ -346,63 +346,78 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         {/* ===== Kartu pengingat: jadwal kontrol ===== */}
-        <Text style={styles.sectionHeading}>Jadwal kontrol</Text>
-        {(() => {
-          if (!upcomingVisit) {
-            return (
-              <TouchableOpacity
-                style={styles.reminderCard}
-                onPress={() => navigation.navigate('Kontrol', { screen: 'TambahKontrol' })}
-                accessibilityRole="button"
-                accessibilityLabel="Tambah jadwal kontrol"
-              >
-                <View style={[styles.reminderIcon, { backgroundColor: colors.greenBg }]}>
-                  <Ionicons name="calendar-outline" size={20} color={colors.green} />
-                </View>
-                <View style={styles.reminderBody}>
-                  <Text style={styles.reminderTitle}>Belum ada jadwal kontrol</Text>
-                  <Text style={styles.reminderSub}>Ketuk untuk menambah jadwal pertama</Text>
-                </View>
-                <Ionicons name="add-circle-outline" size={20} color={colors.green} />
-              </TouchableOpacity>
-            );
-          }
-
-          const isTerlambat = upcomingVisit.status === 'terlambat';
-          const isHariIni = upcomingVisit.status === 'hari_ini';
-          const isHighlight = isHariIni;
-          const titleColor = isHighlight ? colors.onPrimary : colors.textPrimary;
-          const subColor = isHighlight ? colors.onPrimaryMuted : colors.textTertiary;
-          const iconTint = isTerlambat ? colors.red : isHighlight ? 'rgba(255,255,255,0.18)' : colors.greenBg;
-          const iconColor = isTerlambat ? colors.red : isHighlight ? colors.onPrimary : colors.green;
-
-          return (
+        {upcomingVisit && (
+          <>
+            <Text style={styles.sectionHeading}>Jadwal kontrol</Text>
             <TouchableOpacity
               style={[
                 styles.reminderCard,
-                isHighlight && styles.reminderCardToday,
-                isTerlambat && styles.reminderCardDanger,
+                isKontrolHariIni && styles.reminderCardToday,
+                isKontrolTerlambat && styles.reminderCardDanger,
               ]}
               onPress={() => navigation.navigate('Kontrol', { screen: 'DaftarKontrol' })}
               accessibilityRole="button"
               accessibilityLabel="Lihat jadwal kontrol"
             >
-              <View style={[styles.reminderIcon, { backgroundColor: iconTint }]}>
+              <View
+                style={[
+                  styles.reminderIcon,
+                  {
+                    backgroundColor: isKontrolTerlambat
+                      ? colors.red
+                      : isKontrolHariIni
+                      ? 'rgba(255,255,255,0.18)'
+                      : colors.greenBg,
+                  },
+                ]}
+              >
                 <Ionicons
-                  name={isTerlambat ? 'alert-circle' : 'calendar'}
+                  name={isKontrolTerlambat ? 'alert-circle' : 'calendar'}
                   size={20}
-                  color={iconColor}
+                  color={
+                    isKontrolTerlambat
+                      ? colors.red
+                      : isKontrolHariIni
+                      ? colors.onPrimary
+                      : colors.green
+                  }
                 />
               </View>
               <View style={styles.reminderBody}>
-                <Text style={[styles.reminderTitle, { color: isTerlambat ? colors.red : titleColor }]}>
-                  {isTerlambat ? 'Jadwal kontrol terlewat' : isHariIni ? 'Kontrol hari ini' : 'Kontrol berikutnya'}
+                <Text
+                  style={[
+                    styles.reminderTitle,
+                    {
+                      color: isKontrolTerlambat
+                        ? colors.red
+                        : isKontrolHariIni
+                        ? colors.onPrimary
+                        : colors.textPrimary,
+                    },
+                  ]}
+                >
+                  {isKontrolTerlambat
+                    ? 'Jadwal kontrol terlewat'
+                    : isKontrolHariIni
+                    ? 'Kontrol hari ini'
+                    : 'Kontrol berikutnya'}
                 </Text>
-                <Text style={[styles.reminderSub, { color: isTerlambat ? colors.red : subColor }]}>
+                <Text
+                  style={[
+                    styles.reminderSub,
+                    {
+                      color: isKontrolTerlambat
+                        ? colors.red
+                        : isKontrolHariIni
+                        ? colors.onPrimaryMuted
+                        : colors.textTertiary,
+                    },
+                  ]}
+                >
                   {formatDateIndo(upcomingVisit.date)}
-                  {isTerlambat
+                  {isKontrolTerlambat
                     ? ` · terlambat ${Math.abs(daysBetween(upcomingVisit.date, todayString))} hari`
-                    : isHariIni
+                    : isKontrolHariIni
                     ? ' · jangan lupa datang'
                     : ` · ${hariMenujuKontrol} hari lagi`}
                 </Text>
@@ -410,11 +425,17 @@ export default function HomeScreen({ navigation }) {
               <Ionicons
                 name="chevron-forward"
                 size={16}
-                color={isTerlambat ? colors.red : isHighlight ? colors.onPrimary : colors.textTertiary}
+                color={
+                  isKontrolTerlambat
+                    ? colors.red
+                    : isKontrolHariIni
+                    ? colors.onPrimary
+                    : colors.textTertiary
+                }
               />
             </TouchableOpacity>
-          );
-        })()}
+          </>
+        )}
 
         {/* ===== Daftar obat hari ini ===== */}
         <View style={styles.sectionRow}>
